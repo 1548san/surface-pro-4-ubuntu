@@ -2,12 +2,12 @@
 
 [English](./AI-AGENT-PROMPT.md) | 简体中文 | [日本語](./AI-AGENT-PROMPT.ja.md)
 
-如果你在 Surface Pro 4（Ubuntu）上使用了本地 AI Agent（例如 Antigravity、Claude Code、Codex CLI、Gemini CLI 或 Cursor），可以直接把下面这段提示词复制发给它。AI Agent 会自动检查你这台机器的实际硬件状态、安装全部配置、适配个体差异，并逐项验证确保正常生效。
+如果你在 Surface Pro 4（Ubuntu）上使用了本地 AI Agent（例如 Antigravity、Claude Code、Codex CLI、Gemini CLI 或 Cursor），可以直接把下面这段提示词复制发给它。AI Agent 会自动检查你这台机器的实际硬件状态、安装全部配置、适配个体差异，并逐项验证到与参考机 100% 一致的效果。
 
 ## 直接复制以下提示词发给 AI Agent
 
 ```text
-请帮我把这台运行 Ubuntu（GNOME Wayland）的 Microsoft Surface Pro 4，按照 https://github.com/1548san/surface-pro-4-ubuntu-tuning 仓库中的完整方案进行复刻配置。
+请帮我把这台运行 Ubuntu（GNOME Wayland）的 Microsoft Surface Pro 4，按照 https://github.com/1548san/surface-pro-4-ubuntu-tuning 仓库中的完整方案进行 100% 复刻配置。
 
 请严格按以下步骤执行：
 

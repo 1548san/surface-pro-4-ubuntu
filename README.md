@@ -43,7 +43,7 @@ cd surface-pro-4-ubuntu-tuning
 # Choose modules interactively (press Enter to accept, n to skip)
 ./install.sh
 
-# Or apply the full reference configuration in one step
+# Or apply the exact 1:1 reference configuration in one step
 ./install.sh --full
 ```
 
@@ -56,7 +56,7 @@ sudo reboot
 Install flags:
 
 - `./install.sh --all`: Installs all standard modules (1–7) non-interactively without touching swap, CPU mitigations, or system auto-updates.
-- `./install.sh --full`: Applies the full reference setup (`--all` + `--setup-hibernate` + `--enable-mitigations-off` + `--disable-auto-updates`).
+- `./install.sh --full`: Applies the **exact 1:1 reference setup** (`--all` + `--setup-hibernate` + `--enable-mitigations-off` + `--disable-auto-updates`).
 - Individual optional flags:
   - `--setup-hibernate`: Creates a 4.5 GB zero-filled `/swap.img` and configures 30-minute `suspend-then-hibernate` (`dracut` or `initramfs-tools`).
   - `--enable-mitigations-off`: Appends `mitigations=off` to GRUB (reduces Skylake mitigation overhead; lowers side-channel isolation).
@@ -64,12 +64,12 @@ Install flags:
 
 Missing dependencies (`systemd-zram-generator`, `intel-media-va-driver-non-free`), PipeWire default speaker EQ routing, sudoers for the Dock Screenshot button, and GNOME 46–50 extensions are configured automatically.
 
-### Option B: Setup with an AI Agent
+### Option B: 100% Exact Reproduction with an AI Agent
 
 If you use a local AI agent (Antigravity, Claude Code, Codex CLI, Gemini CLI, or Cursor) on your Surface Pro 4, you can have it inspect your hardware, handle any unit-specific differences (such as touchscreen revision or `noatime` in `/etc/fstab`), run the setup, and verify every subsystem automatically.
 
 Use the ready-to-paste prompt in:
-[AI Agent Setup Guide (English)](./docs/AI-AGENT-PROMPT.md) | [简体中文](./docs/AI-AGENT-PROMPT.zh-CN.md) | [日本語](./docs/AI-AGENT-PROMPT.ja.md)
+[AI Agent 1:1 Reproduction Guide (English)](./docs/AI-AGENT-PROMPT.md) | [简体中文](./docs/AI-AGENT-PROMPT.zh-CN.md) | [日本語](./docs/AI-AGENT-PROMPT.ja.md)
 
 ### Verify After Reboot
 

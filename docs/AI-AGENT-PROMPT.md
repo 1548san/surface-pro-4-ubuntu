@@ -1,13 +1,13 @@
-# AI Agent Setup Guide
+# AI Agent 1:1 Reproduction Guide
 
 English | [简体中文](./AI-AGENT-PROMPT.zh-CN.md) | [日本語](./AI-AGENT-PROMPT.ja.md)
 
-If you use a local AI coding or system agent (such as Antigravity, Claude Code, Codex CLI, Gemini CLI, or Cursor) on your Surface Pro 4 running Ubuntu, you can copy and paste the prompt below to apply the reference configuration automatically, with hardware-specific checks and post-install verification.
+If you use a local AI coding or system agent (such as Antigravity, Claude Code, Codex CLI, Gemini CLI, or Cursor) on your Surface Pro 4 running Ubuntu, you can copy and paste the prompt below to reproduce the exact reference configuration automatically, with hardware-specific checks and full post-install verification.
 
 ## Copy-Paste Prompt
 
 ```text
-Configure this Microsoft Surface Pro 4 running Ubuntu (GNOME Wayland) using the full tuning and hardware fixes in https://github.com/1548san/surface-pro-4-ubuntu-tuning.
+Configure this Microsoft Surface Pro 4 running Ubuntu (GNOME Wayland) to match the exact tuning and hardware fixes in https://github.com/1548san/surface-pro-4-ubuntu-tuning.
 
 Follow this workflow step by step:
 
@@ -18,7 +18,7 @@ Follow this workflow step by step:
 
 2. Clone and apply the repository:
    - Clone `https://github.com/1548san/surface-pro-4-ubuntu-tuning.git` into a local folder.
-   - Run `./install.sh --full` as the normal desktop user (NOT with `sudo ./install.sh`) to apply the full reference setup:
+   - Run `./install.sh --full` as the normal desktop user (NOT with `sudo ./install.sh`) to apply the complete 1:1 reference setup:
      - Wi-Fi fixes (`mwifiex_pcie` powersave off, ASPM L1.2 off, `scan-rand-mac = no`, sleep reload hook)
      - Realtek ALC298 phantom jack firmware patch, BIOS COEF save/restore hook, and PipeWire native 20-band independent L/R Speaker EQ (`10-speaker-eq.conf`)
      - Touchscreen `iptsd` tuning and raw IPTS libinput ignore rule
