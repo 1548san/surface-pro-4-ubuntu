@@ -1,8 +1,8 @@
-# Surface Pro 4 Ubuntu 最適化（4 GB タッチタブレット対応）
+# Surface Pro 4 Ubuntu 高速化・タッチ操作最適化
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | 日本語
 
-**Microsoft Surface Pro 4（Ubuntu GNOME Wayland + `linux-surface`）** 向けのハードウェア不具合修正、スピーカー音響補正、電源チューニング、および低メモリ環境最適化セットです。
+**Microsoft Surface Pro 4** 上の **Ubuntu（GNOME Wayland + `linux-surface`）** の動作速度とタブレット操作性を改善し、Wi-Fi・マイク不具合やスピーカー音響補正もまとめて対処する最適化セットです。中核の高速化・低メモリ対策・タッチ操作改善は、近い構成の他の 4 GB タッチタブレットでも利用できます。
 
 **Surface Pro 4（Core m3-6Y30、4 GB RAM、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** にて開発・検証済み。**Ubuntu 24.04 LTS（GNOME 46）** および **i5 / i7** モデルに対応するほか、低メモリ対策・GNOME タブレット操作改善・ネットワーク・常駐削減モジュールは**他の 4 GB RAM Ubuntu タッチタブレット／2-in-1 端末**にもそのまま活用できます（[他の 4 GB タッチタブレットでの利用](#他の-4-gb-タッチタブレットでの利用)を参照）。
 

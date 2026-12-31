@@ -1,8 +1,8 @@
-# Surface Pro 4 Ubuntu 优化方案（兼顾 4 GB 触控平板）
+# Surface Pro 4 Ubuntu 速度与触控体验优化
 
 [English](./README.md) | 简体中文 | [日本語](./README.ja.md)
 
-面向 **Microsoft Surface Pro 4（Ubuntu GNOME Wayland + `linux-surface`）** 的一站式硬件修复、扬声器声学调音、自动功耗调度与低内存优化方案。
+优化 Ubuntu（GNOME Wayland + `linux-surface`）在 **Microsoft Surface Pro 4** 上的运行速度与平板操作体验，同时包含 Wi-Fi、声卡麦克风修复与扬声器声学调音；核心速度、低内存与触控体验优化同样适用于配置相近的其他 4 GB 触控平板。
 
 本仓库在 **Surface Pro 4（Core m3-6Y30、4 GB 内存、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** 上完成开发与实测；兼容 **Ubuntu 24.04 LTS（GNOME 46）** 及 **i5 / i7** 型号，同时其中低内存、GNOME 触控交互、网络与后台精简模块也可直接用于**大多数 4 GB 内存的 Ubuntu 触控平板 / 二合一设备**（详见[其他 4 GB 触控平板通用说明](#其他-4-gb-触控平板通用说明)）。
 

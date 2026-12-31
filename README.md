@@ -1,8 +1,8 @@
-# Surface Pro 4 Ubuntu Optimization (and 4 GB Touch Tablets)
+# Surface Pro 4 Ubuntu Speed & Touch Optimization
 
 English | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-Complete hardware fixes, speaker equalization, power tuning, and low-RAM optimization for running **Ubuntu (GNOME Wayland + `linux-surface`)** on a **Microsoft Surface Pro 4**.
+Improve runtime speed, responsiveness, and tablet usability for **Ubuntu (GNOME Wayland + `linux-surface`)** on the **Microsoft Surface Pro 4**, alongside Wi-Fi, microphone, and speaker EQ fixes. The core speed, low-RAM, and touch-UX optimizations also apply to other similarly configured 4 GB touch tablets.
 
 Built and tested on a **Surface Pro 4 (Core m3-6Y30, 4 GB RAM, 128 GB NVMe, Ubuntu 26.04 LTS, GNOME 50 Wayland, `linux-surface` 7.3)**. Also supports **Ubuntu 24.04 LTS (GNOME 46)** and **i5 / i7** Surface Pro 4 models, and its low-RAM, GNOME tablet UX, networking, and service-trimming modules work on **most other 4 GB RAM Ubuntu touch tablets and 2-in-1 devices** (see [Compatibility with Other 4 GB Touch Tablets](#compatibility-with-other-4-gb-touch-tablets)).
 
