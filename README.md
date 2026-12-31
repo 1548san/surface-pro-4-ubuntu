@@ -1,4 +1,4 @@
-# surface-pro-4-ubuntu-tuning
+# Surface Pro 4 Ubuntu Optimization (and 4 GB Touch Tablets)
 
 English | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
@@ -37,8 +37,8 @@ Open Terminal as your **normal desktop user** (do **not** run `sudo ./install.sh
 
 ```bash
 sudo apt update && sudo apt install -y git
-git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
-cd surface-pro-4-ubuntu-tuning
+git clone https://github.com/1548san/surface-pro-4-ubuntu.git
+cd surface-pro-4-ubuntu
 
 # Choose modules interactively (press Enter to accept, n to skip)
 ./install.sh
@@ -64,7 +64,7 @@ Install flags:
 
 Missing dependencies (`systemd-zram-generator`, `intel-media-va-driver-non-free`), PipeWire default speaker EQ routing, sudoers for the Dock Screenshot button, and GNOME 46–50 extensions are configured automatically.
 
-### Option B: 100% Exact Reproduction with an AI Agent
+### Option B: One-Click Setup with an AI Agent
 
 If you use a local AI agent (Antigravity, Claude Code, Codex CLI, Gemini CLI, or Cursor) on your Surface Pro 4, you can have it inspect your hardware, handle any unit-specific differences (such as touchscreen revision or `noatime` in `/etc/fstab`), run the setup, and verify every subsystem automatically.
 

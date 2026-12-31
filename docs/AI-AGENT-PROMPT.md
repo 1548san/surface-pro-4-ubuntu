@@ -7,7 +7,7 @@ If you use a local AI coding or system agent (such as Antigravity, Claude Code, 
 ## Copy-Paste Prompt
 
 ```text
-Configure this Microsoft Surface Pro 4 running Ubuntu (GNOME Wayland) to match the exact tuning and hardware fixes in https://github.com/1548san/surface-pro-4-ubuntu-tuning.
+Configure this Microsoft Surface Pro 4 running Ubuntu (GNOME Wayland) to match the exact tuning and hardware fixes in https://github.com/1548san/surface-pro-4-ubuntu.
 
 Follow this workflow step by step:
 
@@ -17,7 +17,7 @@ Follow this workflow step by step:
    - Check the actual PCI slot of the Marvell 88W8897 Wi-Fi adapter (`11ab:2b38`), the IPTS touchscreen input device name, and the PipeWire/ALSA analog stereo speaker node name (`pw-dump`).
 
 2. Clone and apply the repository:
-   - Clone `https://github.com/1548san/surface-pro-4-ubuntu-tuning.git` into a local folder.
+   - Clone `https://github.com/1548san/surface-pro-4-ubuntu.git` into a local folder.
    - Run `./install.sh --full` as the normal desktop user (NOT with `sudo ./install.sh`) to apply the complete 1:1 reference setup:
      - Wi-Fi fixes (`mwifiex_pcie` powersave off, ASPM L1.2 off, `scan-rand-mac = no`, sleep reload hook)
      - Realtek ALC298 phantom jack firmware patch, BIOS COEF save/restore hook, and PipeWire native 20-band independent L/R Speaker EQ (`10-speaker-eq.conf`)

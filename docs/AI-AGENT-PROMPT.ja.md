@@ -2,12 +2,12 @@
 
 [English](./AI-AGENT-PROMPT.md) | [简体中文](./AI-AGENT-PROMPT.zh-CN.md) | 日本語
 
-Surface Pro 4（Ubuntu）上でローカル AI エージェント（Antigravity、Claude Code、Codex CLI、Gemini CLI、Cursor など）を利用している場合、以下のプロンプトをそのまま貼り付けるだけで、機種ごとの差異確認から全モジュール導入・最終検証まで自動で 100% 再現できます。
+Surface Pro 4（Ubuntu）上でローカル AI エージェント（Antigravity、Claude Code、Codex CLI、Gemini CLI、Cursor など）を利用している場合、以下のプロンプトをそのまま貼り付けるだけで、機種ごとの差異確認から全モジュール導入・最終検証まで自動で再現できます。
 
 ## コピー用プロンプト
 
 ```text
-この Ubuntu（GNOME Wayland）上の Microsoft Surface Pro 4 を、https://github.com/1548san/surface-pro-4-ubuntu-tuning のリファレンス構成と 100% 同じ状態にセットアップしてください。
+この Ubuntu（GNOME Wayland）上の Microsoft Surface Pro 4 を、https://github.com/1548san/surface-pro-4-ubuntu のリファレンス構成に沿ってセットアップしてください。
 
 以下の手順に沿って進めてください：
 
@@ -17,7 +17,7 @@ Surface Pro 4（Ubuntu）上でローカル AI エージェント（Antigravity�
    - Marvell 88W8897 Wi-Fi（`11ab:2b38`）の PCI スロット、IPTS タッチスクリーン名、PipeWire/ALSA の物理スピーカーノード名（`pw-dump`）を確認。
 
 2. リポジトリ取得とインストール実行：
-   - `https://github.com/1548san/surface-pro-4-ubuntu-tuning.git` をクローン。
+   - `https://github.com/1548san/surface-pro-4-ubuntu.git` をクローン。
    - 通常のデスクトップユーザー権限で `./install.sh --full` を実行（`sudo ./install.sh` は使わない）し、リファレンス構成を 1:1 で導入する：
      - Wi-Fi 修正（省電力無効、ASPM L1.2 無効、`scan-rand-mac = no`、スリープ前後リロード）
      - Realtek ALC298 誤検出パッチ、復帰時 BIOS COEF 復元、PipeWire ネイティブ左右独立 20 バンドスピーカー EQ（`10-speaker-eq.conf`）

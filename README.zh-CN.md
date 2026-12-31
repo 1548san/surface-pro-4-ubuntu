@@ -1,4 +1,4 @@
-# surface-pro-4-ubuntu-tuning
+# Surface Pro 4 Ubuntu 优化方案（兼顾 4 GB 触控平板）
 
 [English](./README.md) | 简体中文 | [日本語](./README.ja.md)
 
@@ -37,13 +37,13 @@
 
 ```bash
 sudo apt update && sudo apt install -y git
-git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
-cd surface-pro-4-ubuntu-tuning
+git clone https://github.com/1548san/surface-pro-4-ubuntu.git
+cd surface-pro-4-ubuntu
 
 # 交互式逐项选择模块（回车安装，输入 n 跳过）
 ./install.sh
 
-# 或一键应用与参考机 100% 一致的完整配置
+# 或一键应用完整参考配置
 ./install.sh --full
 ```
 
@@ -56,7 +56,7 @@ sudo reboot
 常用参数说明：
 
 - `./install.sh --all`：非交互安装全部标准模块（1–7），不改动 swap、CPU 漏洞缓解与系统自动更新。
-- `./install.sh --full`：**100% 复刻参考机完整状态**（等同 `--all --setup-hibernate --enable-mitigations-off --disable-auto-updates`）。
+- `./install.sh --full`：应用完整参考配置（等同 `--all --setup-hibernate --enable-mitigations-off --disable-auto-updates`）。
 - 也可按需单独追加：
   - `--setup-hibernate`：创建 4.5 GB 连续写零的 `/swap.img` 并配置 30 分钟 `suspend-then-hibernate`（自动适配 `dracut` / `initramfs-tools`）。
   - `--enable-mitigations-off`：在 GRUB 中添加 `mitigations=off`（降低 6 代 Skylake 漏洞缓解开销，同时降低侧信道隔离保护）。
@@ -64,9 +64,9 @@ sudo reboot
 
 脚本会自动安装缺失依赖（`systemd-zram-generator`、`intel-media-va-driver-non-free`），并自动切换 PipeWire 默认 EQ 输出、配置 Dock 截图按钮免密规则及 GNOME 46–50 扩展。
 
-### 方式二：用 AI Agent 自动 100% 复刻
+### 方式二：用 AI Agent 一键复刻
 
-如果你在本机装有 AI Agent（如 Antigravity、Claude Code、Codex CLI、Gemini CLI 或 Cursor），可以直接复制我们准备好的复刻提示词发给它。它会自动检测你的机器硬件差异（如触控版本、声卡节点、`/etc/fstab` 的 `noatime`）、完成全套部署，并逐项跑完验证清单确保 100% 生效。
+如果你在本机装有 AI Agent（如 Antigravity、Claude Code、Codex CLI、Gemini CLI 或 Cursor），可以直接复制我们准备好的复刻提示词发给它。它会自动检测你的机器硬件差异（如触控版本、声卡节点、`/etc/fstab` 的 `noatime`）、完成全套部署，并逐项跑完验证清单确保生效。
 
 点击获取可直接复制的提示词：
 [AI Agent 一键复刻指南（简体中文）](./docs/AI-AGENT-PROMPT.zh-CN.md) | [English](./docs/AI-AGENT-PROMPT.md) | [日本語](./docs/AI-AGENT-PROMPT.ja.md)

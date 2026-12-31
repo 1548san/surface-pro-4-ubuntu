@@ -1,4 +1,4 @@
-# surface-pro-4-ubuntu-tuning
+# Surface Pro 4 Ubuntu 最適化（4 GB タッチタブレット対応）
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | 日本語
 
@@ -37,13 +37,13 @@
 
 ```bash
 sudo apt update && sudo apt install -y git
-git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
-cd surface-pro-4-ubuntu-tuning
+git clone https://github.com/1548san/surface-pro-4-ubuntu.git
+cd surface-pro-4-ubuntu
 
 # モジュールごとに選択して導入（Enter で導入、n でスキップ）
 ./install.sh
 
-# またはリファレンス環境と 100% 同じ構成を一括導入
+# またはリファレンス構成を一括導入
 ./install.sh --full
 ```
 
@@ -56,7 +56,7 @@ sudo reboot
 主なオプション：
 
 - `./install.sh --all`：標準モジュール（1〜7）を対話なしで一括導入（スワップ・CPU 緩和策・自動更新は変更しません）。
-- `./install.sh --full`：**リファレンス機と 100% 同一構成**を適用（`--all` + `--setup-hibernate` + `--enable-mitigations-off` + `--disable-auto-updates`）。
+- `./install.sh --full`：リファレンス構成を一括適用（`--all` + `--setup-hibernate` + `--enable-mitigations-off` + `--disable-auto-updates`）。
 - 個別オプション：
   - `--setup-hibernate`：4.5 GB のゼロ埋め `/swap.img` を作成し、30 分後 `suspend-then-hibernate` を有効化（`dracut` / `initramfs-tools` 自動判別）。
   - `--enable-mitigations-off`：GRUB に `mitigations=off` を追加（第 6 世代 Skylake の緩和策オーバーヘッドを削減しますが、サイドチャネル分離は低下します）。
@@ -64,7 +64,7 @@ sudo reboot
 
 不足パッケージ（`systemd-zram-generator`・`intel-media-va-driver-non-free`）の補完、PipeWire 既定スピーカー EQ 切替、Dock スクリーンショット用 sudoers 設定、および GNOME 46〜50 拡張の有効化は自動で行われます。
 
-### 方法 B：AI エージェントで 100% 自動再現
+### 方法 B：AI エージェントで自動再現
 
 Surface Pro 4 上でローカル AI エージェント（Antigravity、Claude Code、Codex CLI、Gemini CLI、Cursor など）を利用している場合は、専用プロンプトをそのまま貼り付けるだけで機種差分の確認から導入・全項目検証まで自動で完了します。
 

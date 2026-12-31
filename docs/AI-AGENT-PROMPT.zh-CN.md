@@ -2,12 +2,12 @@
 
 [English](./AI-AGENT-PROMPT.md) | 简体中文 | [日本語](./AI-AGENT-PROMPT.ja.md)
 
-如果你在 Surface Pro 4（Ubuntu）上使用了本地 AI Agent（例如 Antigravity、Claude Code、Codex CLI、Gemini CLI 或 Cursor），可以直接把下面这段提示词复制发给它。AI Agent 会自动检查你这台机器的实际硬件状态、安装全部配置、适配个体差异，并逐项验证到与参考机 100% 一致的效果。
+如果你在 Surface Pro 4（Ubuntu）上使用了本地 AI Agent（例如 Antigravity、Claude Code、Codex CLI、Gemini CLI 或 Cursor），可以直接把下面这段提示词复制发给它。AI Agent 会自动检查你这台机器的实际硬件状态、安装全部配置、适配个体差异，并逐项验证确保生效。
 
 ## 直接复制以下提示词发给 AI Agent
 
 ```text
-请帮我把这台运行 Ubuntu（GNOME Wayland）的 Microsoft Surface Pro 4，按照 https://github.com/1548san/surface-pro-4-ubuntu-tuning 仓库中的完整方案进行 100% 复刻配置。
+请帮我把这台运行 Ubuntu（GNOME Wayland）的 Microsoft Surface Pro 4，按照 https://github.com/1548san/surface-pro-4-ubuntu 仓库中的完整方案进行复刻配置。
 
 请严格按以下步骤执行：
 
@@ -17,7 +17,7 @@
    - 检查本机 Marvell 88W8897 无线网卡（`11ab:2b38`）的 PCI 地址、IPTS 触摸屏设备名，以及 PipeWire/ALSA 物理扬声器节点名（`pw-dump`）。
 
 2. 克隆仓库并执行安装：
-   - 克隆 `https://github.com/1548san/surface-pro-4-ubuntu-tuning.git` 到本地目录。
+   - 克隆 `https://github.com/1548san/surface-pro-4-ubuntu.git` 到本地目录。
    - 以当前普通桌面用户身份运行 `./install.sh --full`（切勿使用 `sudo ./install.sh`），完成与参考机一致的全套配置：
      - Wi-Fi 修复（关闭省电、关闭 PCIe ASPM L1.2、关闭随机 MAC 扫描、休眠前后安全重载网卡）
      - Realtek ALC298 声卡假插孔补丁、休眠唤醒 BIOS COEF 还原脚本、以及 PipeWire 原生独立左右 20 段扬声器 EQ（`10-speaker-eq.conf`）
