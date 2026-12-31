@@ -118,7 +118,7 @@ Run `./install.sh` interactively on non-Surface Pro 4 devices and select modules
 | `C8 / C9 / C10` idle states | Disabled | Enabled | Enabled |
 | RAPL `PL1` (window) | `22 W` (`56 s`) | `6 W` (`28 s`) | `4.5 W` (`28 s`) |
 | RAPL `PL2` | `25 W` | `15 W` | `8 W` |
-| Intel GPU `gt_min_freq_mhz` / PM | `800 MHz` / `on` | `300 MHz` / `auto` | `300 MHz` / `auto` |
+| Intel GPU `gt_min_freq_mhz` / PM | `850 MHz` / `on` | `300 MHz` / `auto` | `300 MHz` / `auto` |
 | PCIe ASPM policy | `performance` | `powersave` | `powersave` |
 
 Hardware `PROCHOT` and `thermald` remain active at all times. Under light desktop load on AC, measured `x86_pkg_temp` on Core m3-6Y30 is 37–39°C.

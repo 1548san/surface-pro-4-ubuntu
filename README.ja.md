@@ -118,7 +118,7 @@ Surface Pro 4 以外の機種では対話モード（`./install.sh`）で下表�
 | `C8 / C9 / C10` アイドル状態 | 無効 | 有効 | 有効 |
 | RAPL `PL1`（時間窓） | `22 W`（`56 s`） | `6 W`（`28 s`） | `4.5 W`（`28 s`） |
 | RAPL `PL2` | `25 W` | `15 W` | `8 W` |
-| Intel GPU `gt_min_freq_mhz` / PM | `800 MHz` / `on` | `300 MHz` / `auto` | `300 MHz` / `auto` |
+| Intel GPU `gt_min_freq_mhz` / PM | `850 MHz` / `on` | `300 MHz` / `auto` | `300 MHz` / `auto` |
 | PCIe ASPM ポリシー | `performance` | `powersave` | `powersave` |
 
 ハードウェアの `PROCHOT` 保護と `thermald` は常時有効です。Core m3-6Y30 の AC 軽負荷時 `x86_pkg_temp` は実測 37〜39°C です。
