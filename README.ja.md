@@ -4,7 +4,7 @@
 
 **Microsoft Surface Pro 4（Ubuntu GNOME Wayland + `linux-surface`）** 向けのハードウェア不具合修正、スピーカー音響補正、電源チューニング、および低メモリ環境最適化セットです。
 
-**Surface Pro 4（Core m3-6Y30、4 GB RAM、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** にて開発・検証済み。**Ubuntu 24.04 LTS（GNOME 46）** および **i5 / i7** モデルでも利用できます（CPU・GPU 上限は実行時に自動取得）。
+**Surface Pro 4（Core m3-6Y30、4 GB RAM、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** にて開発・検証済み。**Ubuntu 24.04 LTS（GNOME 46）** および **i5 / i7** モデルに対応するほか、低メモリ対策・GNOME タブレット操作改善・ネットワーク・常駐削減モジュールは**他の 4 GB RAM Ubuntu タッチタブレット／2-in-1 端末**にもそのまま活用できます（[他の 4 GB タッチタブレットでの利用](#他の-4-gb-タッチタブレットでの利用)を参照）。
 
 ## 何が改善するか（実測と体感目安）
 
@@ -87,6 +87,21 @@ iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get 
 ./uninstall.sh
 sudo reboot
 ```
+
+## 他の 4 GB タッチタブレットでの利用
+
+本リポジトリの**低メモリ対策、GNOME タブレット操作改善、ネットワーク最適化、常駐サービス整理**は Surface Pro 4 固有ではないため、他の 4 GB RAM Ubuntu（GNOME Wayland）タッチタブレットや 2-in-1 端末（Surface Go、Surface Pro 3/5/6/7、Lenovo Miix / ThinkPad X1 Tablet、Dell Latitude 2-in-1 など）でも対話モード（`./install.sh`）で汎用モジュールのみ選択して利用できます：
+
+| モジュール | 対象範囲 | 他機種（4 GB タブレット） | 補足 |
+| :--- | :--- | :--- | :--- |
+| **5/8 システム・低メモリ・通信** | 汎用 | **導入推奨（`Y`）** | `zstd` zRAM、KSM、低メモリ `sysctl`、`preempt=full`、TCP BBR、DoT DNS、NVMe 調整、Chrome Wayland／省メモリ設定。（`i915-surface.conf` は Intel GPU 専用だが他 GPU 環境でも無害。） |
+| **6/8 GNOME タブレット UX・拡張** | 汎用 | **導入推奨（`Y`）** | `0.6x` アニメーション、デスクトップ CPU/W/RAM カード、トップバー OSK 切替、OSK 自動大文字無効、HiDPI 設定、Dock 標準スクリーンショット起動。 |
+| **7/8 不要サービスの整理** | 汎用 | **導入推奨（`Y`）** | クラウド／VM／バックグラウンド索引サービスを停止し journal を 30M に制限。一般的な Ubuntu 環境でそのまま利用可能。 |
+| **8/8 `suspend-then-hibernate`** | 汎用（4 GB RAM） | **任意（`Y`）** | Secure Boot 無効の 4 GB 環境で利用可能（4 GB 超の端末は `/swap.img` 容量を増やすこと）。 |
+| **4/8 電源ボタン・自動電力制御** | Intel 端末向け | **任意（TDP 確認）** | `auto-power-profile.sh` は Intel `intel_pstate` / `intel-rapl:0` / Intel GPU 向け。CPU の TDP に応じて `PL1`/`PL2` を見直してください。電源ボタンスクリプトは汎用 `Power Button` へ自動フォールバックします。 |
+| **1/8 Wi-Fi（`mwifiex_pcie`）** | Marvell 88W8897 専用 | **スキップ（`n`）** | Marvell `11ab:2b38` 搭載機（Surface Pro 4/5/6、Surface Book 1/2）専用。Intel / Realtek / Qualcomm Wi-Fi では不要。 |
+| **2/8 音声（`ALC298` + EQ）** | Surface Pro 4 専用 | **スキップ（`n`）** | ピンパッチ（`10EC:108A`）、COEF 復元、スピーカー EQ 曲線は Surface Pro 4 筐体専用のため他機種ではスキップしてください。 |
+| **3/8 タッチスクリーン（`iptsd`）** | Surface IPTS 専用 | **スキップ（`n`）** | `iptsd` を使う Surface 端末専用。標準 HID/I2C タッチパネル端末では不要です。 |
 
 ## 自動電源・ハードウェア制御
 

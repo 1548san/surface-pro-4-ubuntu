@@ -4,7 +4,7 @@ English | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
 Complete hardware fixes, speaker equalization, power tuning, and low-RAM optimization for running **Ubuntu (GNOME Wayland + `linux-surface`)** on a **Microsoft Surface Pro 4**.
 
-Built and tested on a **Surface Pro 4 (Core m3-6Y30, 4 GB RAM, 128 GB NVMe, Ubuntu 26.04 LTS, GNOME 50 Wayland, `linux-surface` 7.3)**. Also supports **Ubuntu 24.04 LTS (GNOME 46)** and **i5 / i7** Surface Pro 4 models (GPU and CPU limits are read dynamically at runtime).
+Built and tested on a **Surface Pro 4 (Core m3-6Y30, 4 GB RAM, 128 GB NVMe, Ubuntu 26.04 LTS, GNOME 50 Wayland, `linux-surface` 7.3)**. Also supports **Ubuntu 24.04 LTS (GNOME 46)** and **i5 / i7** Surface Pro 4 models, and its low-RAM, GNOME tablet UX, networking, and service-trimming modules work on **most other 4 GB RAM Ubuntu touch tablets and 2-in-1 devices** (see [Compatibility with Other 4 GB Touch Tablets](#compatibility-with-other-4-gb-touch-tablets)).
 
 ## What This Fixes & Expected Gains
 
@@ -87,6 +87,21 @@ To roll back all configuration files, services, and GNOME settings to Ubuntu def
 ./uninstall.sh
 sudo reboot
 ```
+
+## Compatibility with Other 4 GB Touch Tablets
+
+Most of the system, memory, and GNOME tablet-UX optimizations in this repository are **not tied to the Surface Pro 4** and can be applied to other 4 GB RAM Ubuntu GNOME Wayland tablets or 2-in-1s (such as Surface Go, Surface Pro 3/5/6/7, Lenovo Miix/ThinkPad X1 Tablet, Dell Latitude 2-in-1, Chuwi, etc.) by running `./install.sh` interactively and selecting only the applicable modules:
+
+| Module | Scope | Other 4 GB Tablets / 2-in-1s | Notes |
+| :--- | :--- | :--- | :--- |
+| **5/8 System, Low-RAM & Net** | Universal | **Recommended (`Y`)** | `zstd` zRAM, KSM, low-RAM `sysctl`, `preempt=full`, TCP BBR, DoT DNS, NVMe tuning, Chrome Wayland & Memory Saver. (`i915-surface.conf` applies to Intel iGPUs only; harmless on non-Intel.) |
+| **6/8 GNOME Tablet UX & Extensions** | Universal | **Recommended (`Y`)** | `0.6x` animations, desktop CPU/Watt/RAM card, top-bar OSK toggle, OSK no-autocap, HiDPI scaling, Dock native Screenshot button. |
+| **7/8 Service Trimming** | Universal | **Recommended (`Y`)** | Disables unused cloud/VM/indexing daemons and caps `journald` to 30M; works on any Ubuntu desktop. |
+| **8/8 `suspend-then-hibernate`** | Universal (4 GB RAM) | **Usable (`Y`)** | Works on any Ubuntu machine with Secure Boot disabled; adjust `/swap.img` size if RAM > 4 GB. |
+| **4/8 Power Button & Auto Power** | Intel laptops/tablets | **Optional (check CPU)** | `auto-power-profile.sh` requires Intel `intel_pstate` / `intel-rapl:0` / Intel iGPU; review `PL1`/`PL2` watts for your CPU TDP. Power button script falls back to generic `Power Button`. |
+| **1/8 Wi-Fi (`mwifiex_pcie`)** | Marvell 88W8897 only | **Skip (`n`)** | Only for devices with Marvell `11ab:2b38` (Surface Pro 4/5/6, Surface Book 1/2). Do not use for Intel/Realtek/Qualcomm Wi-Fi. |
+| **2/8 Audio (`ALC298` + EQ)** | Surface Pro 4 only | **Skip (`n`)** | Pin patch (`10EC:108A`), HDA COEF restore, and speaker EQ curve are tuned specifically for Surface Pro 4 hardware. |
+| **3/8 Touchscreen (`iptsd`)** | Surface IPTS only | **Skip (`n`)** | Only for Surface devices using `iptsd`; standard HID/I2C touchscreens do not use this module. |
 
 ## Automatic Power and Thermal Profiles
 

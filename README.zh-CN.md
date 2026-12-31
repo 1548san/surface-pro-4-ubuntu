@@ -4,7 +4,7 @@
 
 面向 **Microsoft Surface Pro 4（Ubuntu GNOME Wayland + `linux-surface`）** 的一站式硬件修复、扬声器声学调音、自动功耗调度与低内存优化方案。
 
-本仓库在 **Surface Pro 4（Core m3-6Y30、4 GB 内存、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** 上完成开发与实测；同时兼容 **Ubuntu 24.04 LTS（GNOME 46）** 及 **i5 / i7** 型号（核显与 CPU 上限均在运行时自动读取）。
+本仓库在 **Surface Pro 4（Core m3-6Y30、4 GB 内存、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** 上完成开发与实测；兼容 **Ubuntu 24.04 LTS（GNOME 46）** 及 **i5 / i7** 型号，同时其中低内存、GNOME 触控交互、网络与后台精简模块也可直接用于**大多数 4 GB 内存的 Ubuntu 触控平板 / 二合一设备**（详见[其他 4 GB 触控平板通用说明](#其他-4-gb-触控平板通用说明)）。
 
 ## 能解决什么问题、提升多少效果
 
@@ -87,6 +87,21 @@ iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get 
 ./uninstall.sh
 sudo reboot
 ```
+
+## 其他 4 GB 触控平板通用说明
+
+本仓库的**低内存优化、桌面流畅度、触控交互工具与后台精简**并不局限于 Surface Pro 4。如果你使用的是其他 4 GB 内存的 Ubuntu（GNOME Wayland）触控平板或二合一设备（如 Surface Go、Surface Pro 3/5/6/7、联想 Miix / ThinkPad X1 Tablet、Dell Latitude 二合一、驰为等），可直接运行交互式 `./install.sh`，按下面表格选择通用模块安装、跳过 Surface Pro 4 专用硬件模块即可：
+
+| 模块 | 适用范围 | 其他 4 GB 平板建议 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **5/8 系统、低内存与网络** | 通用 | **推荐安装（`Y`）** | `zstd` zRAM、KSM 同页合并、低内存 `sysctl`、`preempt=full`、TCP BBR、DoT DNS、NVMe 预读、Chrome Wayland 与省内存策略。（`i915-surface.conf` 仅对 Intel 核显生效，非 Intel 平台无副作用。） |
+| **6/8 GNOME 触控体验与扩展** | 通用 | **推荐安装（`Y`）** | `0.6x` 轻快动画、桌面 CPU/功耗/内存卡片、顶栏软键盘一键开关、禁首字母自动大写、高分屏缩放、Dock 原生一键截图按钮。 |
+| **7/8 精简无用后台服务** | 通用 | **推荐安装（`Y`）** | 关闭云主机/虚拟机/后台索引等冗余服务并将日志限制在 30M，适用于所有 Ubuntu 桌面设备。 |
+| **8/8 休眠接力（可选）** | 通用（4 GB 内存） | **按需安装（`Y`）** | 适用于所有已关闭 Secure Boot 的 4 GB 内存设备；如内存大于 4 GB，需相应增大 `/swap.img` 容量。 |
+| **4/8 电源键与三档自动调度** | Intel 平台半通用 | **按需（需核对功耗）** | `auto-power-profile.sh` 依赖 Intel `intel_pstate` / `intel-rapl:0` / Intel 核显，不同 CPU 建议按实际 TDP 调整 `PL1`/`PL2` 瓦数；电源键脚本会自动回退匹配通用 `Power Button`。 |
+| **1/8 Wi-Fi（`mwifiex_pcie`）** | 仅 Marvell 88W8897 | **跳过（`n`）** | 仅适用于搭载 Marvell `11ab:2b38` 网卡的机型（如 Surface Pro 4/5/6、Surface Book 1/2）；Intel / Realtek / 高通网卡请勿安装。 |
+| **2/8 声卡（`ALC298` + EQ）** | 仅 Surface Pro 4 | **跳过（`n`）** | 引脚补丁（`10EC:108A`）、COEF 还原脚本与扬声器 EQ 曲线均为 Surface Pro 4 机身专用，其他型号请勿安装。 |
+| **3/8 触摸屏（`iptsd`）** | 仅 Surface IPTS | **跳过（`n`）** | 仅适用于使用 `iptsd` 的 Surface 机型；标准 I2C/HID 触摸屏平板请直接跳过。 |
 
 ## 三档自动电源与硬件调度
 
