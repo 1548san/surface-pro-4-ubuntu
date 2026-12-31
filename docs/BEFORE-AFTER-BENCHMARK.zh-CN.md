@@ -16,10 +16,10 @@
 | **扬声器音质** | ALSA 原始平直输出，发闷偏小声 | PipeWire 原生 **20 段独立左右声道 EQ**（`-4.5 dB` 前级 + `65 Hz` 高通） | 接近 Windows 杜比外放质感，**0 MB** 额外常驻软件 |
 | **CPU 抢占与 I/O 升频** | `PREEMPT_LAZY`、`hwp_dynamic_boost = 0`、插电仍 `powersave` | **`preempt = full`**、**`hwp_dynamic_boost = 1`**、插电 `performance` | 触控、打字、点击启动软件响应明显变脆 |
 | **插电功耗墙（RAPL）** | `PL1 = 15 W`（28 秒）、`PL2 = 15 W` | **`PL1 = 22 W`（56 秒）**、**`PL2 = 25 W`**（`PROCHOT` + `thermald` 兜底） | 插电彻底不撞功耗墙，满睿频持续更久 |
-| **电池功耗墙（RAPL）** | 不插电仍允许飙到 `15 W / 15 W` 发烫 | 平衡：**`7 W / 15 W`**（`balance_performance`）；<20%：**`4.5 W / 8 W`** | Race-to-Idle 快干完快休眠，轻快且省电 |
+| **电池功耗墙（RAPL）** | 不插电仍允许飙到 `15 W / 15 W` 发烫 | 平衡：**`6 W / 15 W`**（`balance_performance`）；<20%：**`4.5 W / 8 W`** | Race-to-Idle 快干完快休眠，轻快且省电 |
 | **插电 CPU 地板与深休眠** | `min_perf_pct = 18%`，`C8/C9/C10` 开启（唤醒延迟最高 **890 µs**） | 插电：**`min_perf_pct = 60%`**、**禁用 `C8/C9/C10`**（拔电全部恢复） | 消除毫秒级唤醒微卡顿 |
 | **Intel HD 515 核显（插电）** | 空闲掉至 `300 MHz` 且随时 PCIe 休眠（`auto`） | 插电：**最低 `800 MHz`**（满频 850 MHz）+ 电源管理 **`on`**（拔电回 `300 MHz/auto`） | 桌面动画、网页滚动丝滑零唤醒迟滞 |
-| **PCIe ASPM 总线策略** | `default` | 插电：**`performance`**（拔电回 `default`） | 消除 NVMe/核显/网卡总线唤醒延迟 |
+| **PCIe ASPM 总线策略** | `default` | 插电：**`performance`**（拔电 **`powersave`**，Marvell 网卡 L1.2 保持关闭） | 消除 NVMe/核显/网卡总线唤醒延迟 |
 | **4 GB 内存压缩（zRAM + KSM）** | 仅硬盘 swap（或 `lz4` 约 2.25:1） | **`zstd` zRAM 5.6 GB**（实测 **~3.4:1** 压缩比）+ **KSM `smart_scan`** | 4 GB 多开 Chrome/Electron 体感接近 6～7 GB |
 | **VFS 与 NVMe 缓存** | `vfs_cache_pressure = 100`、`read_ahead_kb = 128` | **`vfs_cache_pressure = 50`**、**`read_ahead_kb = 256`**、`noatime` | 二次打开常用软件和文件访问更顺滑 |
 | **网络协议栈** | TCP `cubic` + `fq_codel` + 路由器明文 DNS | **TCP `BBR` + `fq` + `tcp_fastopen = 3` + DoT 加密 DNS（`1.1.1.1` / `8.8.8.8`）** | 网页打开更快，弱网抗抖动更强 |

@@ -34,16 +34,16 @@ elif [ "$BAT_CAP" -lt 20 ] 2>/dev/null; then
     PL1=4500000
     PL2=8000000
     PL1_WIN=28000000
-    EPP="power"
+    EPP="balance_power"
     GOV="powersave"
     MIN_PERF=18
     GPU_MIN=300
     GPU_PM="auto"
-    ASPM="default"
+    ASPM="powersave"
     DISABLE_DEEP_C=0
 else
     TARGET="balanced"
-    PL1=7000000
+    PL1=6000000
     PL2=15000000
     PL1_WIN=28000000
     EPP="balance_performance"
@@ -51,7 +51,7 @@ else
     MIN_PERF=18
     GPU_MIN=300
     GPU_PM="auto"
-    ASPM="default"
+    ASPM="powersave"
     DISABLE_DEEP_C=0
 fi
 
@@ -93,5 +93,12 @@ for g in /sys/class/drm/card*/gt_min_freq_mhz; do
 done
 [ -w /sys/bus/pci/devices/0000:00:02.0/power/control ] && echo "$GPU_PM" > /sys/bus/pci/devices/0000:00:02.0/power/control 2>/dev/null || true
 
-# 4. PCIe ASPM policy (zero PCIe link wakeup latency on AC)
+# 4. PCIe ASPM policy (keep Marvell 88W8897 L1.2 disabled even under powersave)
 [ -w /sys/module/pcie_aspm/parameters/policy ] && echo "$ASPM" > /sys/module/pcie_aspm/parameters/policy 2>/dev/null || true
+for dev in /sys/bus/pci/devices/*; do
+    if [ "$(cat "$dev/vendor" 2>/dev/null)" = "0x11ab" ] && [ "$(cat "$dev/device" 2>/dev/null)" = "0x2b38" ]; then
+        for f in "$dev/link/l1_2_aspm" "$dev/link/l1_2_pcipm"; do
+            [ -w "$f" ] && echo 0 > "$f" 2>/dev/null || true
+        done
+    fi
+done

@@ -16,10 +16,10 @@
 | **スピーカー音質** | ALSA 素のフラット出力（小さくスカスカ） | PipeWire ネイティブ **20 バンド独立 L/R EQ**（`-4.5 dB` + `65 Hz` HPF） | Windows 相当の厚みと明瞭感、追加常駐メモリ **0 MB** |
 | **CPU プリエンプション & I/O ブースト** | `PREEMPT_LAZY`、`hwp_dynamic_boost = 0`、AC 時も `powersave` | **`preempt = full`**、**`hwp_dynamic_boost = 1`**、AC 時 `performance` | タッチ操作・スクロール・アプリ起動が大幅に軽快化 |
 | **AC 充電時の電力制限（RAPL）** | `PL1 = 15 W`（28 秒）、`PL2 = 15 W` | **`PL1 = 22 W`（56 秒）**、**`PL2 = 25 W`**（`PROCHOT` + `thermald` 保護） | AC 時に電力制限に当たらず最大ターボを持続 |
-| **バッテリー時の電力制限（RAPL）** | バッテリー駆動でも `15 W / 15 W` まで上昇 | バランス：**`7 W / 15 W`**（`balance_performance`）、20% 未満：**`4.5 W / 8 W`** | Race-to-Idle でキビキビ動きつつ発熱・消費を抑制 |
+| **バッテリー時の電力制限（RAPL）** | バッテリー駆動でも `15 W / 15 W` まで上昇 | バランス：**`6 W / 15 W`**（`balance_performance`）、20% 未満：**`4.5 W / 8 W`** | Race-to-Idle でキビキビ動きつつ発熱・消費を抑制 |
 | **CPU 最低下限 & ディープアイドル（AC）** | `min_perf_pct = 18%`、`C8/C9/C10` 有効（復帰遅延最大 **890 µs**） | AC：**`min_perf_pct = 60%`**、**`C8/C9/C10` 無効**（バッテリー時は自動復帰） | 入力や描画の微細な引っかかりを解消 |
 | **Intel HD 515 GPU（AC）** | アイドル時 `300 MHz` へ低下 + ランタイム省電力（`auto`） | AC：**下限 `800 MHz`**（最大 850 MHz）+ PM **`on`**（バッテリー時は `300 MHz/auto`） | 60 fps 描画やウィンドウ遷移の立ち上がり遅延ゼロ |
-| **PCIe ASPM ポリシー** | `default` | AC：**`performance`**（バッテリー時は `default`） | NVMe / GPU / Wi-Fi のリンク復帰遅延を削減 |
+| **PCIe ASPM ポリシー** | `default` | AC：**`performance`**（バッテリー時は **`powersave`**、Marvell L1.2 は無効維持） | NVMe / GPU / Wi-Fi のリンク復帰遅延を削減 |
 | **4 GB メモリ圧縮（zRAM + KSM）** | ディスクスワップ中心（または `lz4` 約 2.25:1） | **`zstd` zRAM 5.6 GB**（実測 **約 3.4:1** 圧縮）+ **KSM `smart_scan`** | 4 GB でも Electron/ブラウザ併用が 6〜7 GB 相当の余裕に |
 | **VFS & NVMe キャッシュ** | `vfs_cache_pressure = 100`、`read_ahead_kb = 128` | **`vfs_cache_pressure = 50`**、**`read_ahead_kb = 256`**、`noatime` | アプリ再起動やファイル読み込みが高速化 |
 | **ネットワーク** | TCP `cubic` + `fq_codel` + 平文ルーター DNS | **TCP `BBR` + `fq` + `tcp_fastopen = 3` + DoT 暗号化 DNS（`1.1.1.1` / `8.8.8.8`）** | Web ページ初期表示の高速化と Wi-Fi 安定性向上 |

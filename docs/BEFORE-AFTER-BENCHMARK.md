@@ -16,10 +16,10 @@ Test device: **Microsoft Surface Pro 4** (`Intel Core m3-6Y30` 4.5W fanless, `4 
 | **Speaker Audio Quality** | Flat, thin raw ALSA output | PipeWire native **20-band independent L/R EQ** (`-4.5 dB` preamp + `65 Hz` HPF) | Fuller bass & clear vocals, **0 MB** extra daemon |
 | **CPU Preemption & I/O Boost** | `PREEMPT_LAZY`, `hwp_dynamic_boost = 0`, `governor = powersave` on AC | **`preempt = full`**, **`hwp_dynamic_boost = 1`**, AC `governor = performance` | Noticeably snappier touch, typing & app launch |
 | **AC Power Limits (RAPL)** | `PL1 = 15 W` (28 s), `PL2 = 15 W` | **`PL1 = 22 W` (56 s)**, **`PL2 = 25 W`** (`PROCHOT` + `thermald` protected) | Sustained full turbo on AC without power throttling |
-| **Battery Power Limits (RAPL)** | Uncapped `15 W / 15 W` spikes on battery | Balanced: **`7 W` / `15 W`** (`balance_performance`); <20%: **`4.5 W` / `8 W`** | Race-to-Idle snappiness without overheating on battery |
+| **Battery Power Limits (RAPL)** | Uncapped `15 W / 15 W` spikes on battery | Balanced: **`6 W` / `15 W`** (`balance_performance`); <20%: **`4.5 W` / `8 W`** | Race-to-Idle snappiness without overheating on battery |
 | **CPU Floor & Deep Idle (AC)** | `min_perf_pct = 18%`, `C8/C9/C10` enabled (up to **890 µs** wake lag) | AC: **`min_perf_pct = 60%`**, **`C8/C9/C10` disabled** (battery restores all) | Eliminates sub-millisecond UI/input wake stutter |
 | **Intel HD 515 GPU (AC)** | Drops to `300 MHz` + runtime suspend (`auto`) | AC: **`800 MHz` min** (850 MHz max) + PM **`on`** (battery: `300 MHz / auto`) | Instant 60 fps scrolling & GNOME animations |
-| **PCIe ASPM Policy** | `default` | AC: **`performance`** (battery: `default`) | Zero PCIe link wake latency on AC |
+| **PCIe ASPM Policy** | `default` | AC: **`performance`** (battery: `powersave`, Marvell L1.2 kept `0`) | Zero PCIe link wake latency on AC |
 | **4 GB RAM Compression (zRAM)** | Disk swap only (or `lz4` ~2.25:1) | **`zstd` zRAM 5.6 GB** (measured **~3.4:1** compression) + **KSM `smart_scan`** | Feels like 6–7 GB usable RAM for Electron/browser multitasking |
 | **VFS & NVMe Caching** | `vfs_cache_pressure = 100`, `read_ahead_kb = 128` | **`vfs_cache_pressure = 50`**, **`read_ahead_kb = 256`**, `noatime` | Faster warm app restarts & smoother file access |
 | **Network Stack** | TCP `cubic` + `fq_codel` + plaintext router DNS | **TCP `BBR` + `fq` + `tcp_fastopen = 3` + DoT (`1.1.1.1` / `8.8.8.8`)** | Faster page loads & better Wi-Fi jitter resilience |

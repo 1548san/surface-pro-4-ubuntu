@@ -113,13 +113,13 @@ sudo reboot
 | 参数 | 插电 | 电池（>= 20%） | 电池（< 20%） |
 | :--- | :--- | :--- | :--- |
 | `powerprofilesctl` | `performance` | `balanced` | `power-saver` |
-| CPU 调度 / EPP | `performance` / `performance` | `powersave` / `balance_performance` | `powersave` / `power` |
+| CPU 调度 / EPP | `performance` / `performance` | `powersave` / `balance_performance` | `powersave` / `balance_power` |
 | `intel_pstate/min_perf_pct` | `60` | `18` | `18` |
 | `C8 / C9 / C10` 深度休眠 | 禁用 | 启用 | 启用 |
-| RAPL `PL1`（时间窗） | `22 W`（`56 s`） | `7 W`（`28 s`） | `4.5 W`（`28 s`） |
+| RAPL `PL1`（时间窗） | `22 W`（`56 s`） | `6 W`（`28 s`） | `4.5 W`（`28 s`） |
 | RAPL `PL2` | `25 W` | `15 W` | `8 W` |
 | Intel 核显 `gt_min_freq_mhz` / PM | `800 MHz` / `on` | `300 MHz` / `auto` | `300 MHz` / `auto` |
-| PCIe ASPM 策略 | `performance` | `default` | `default` |
+| PCIe ASPM 策略 | `performance` | `powersave` | `powersave` |
 
 硬件 `PROCHOT` 保护与 `thermald` 始终保持启用。Core m3-6Y30 插电轻负载桌面下实测 `x86_pkg_temp` 约为 37–39°C。
 
