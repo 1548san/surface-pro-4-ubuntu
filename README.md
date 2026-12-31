@@ -65,38 +65,59 @@ Detailed architecture and manual setup: [English](./docs/SPEAKER-EQ-GUIDE.md) | 
 
 ## Installation
 
-### Prerequisites
+### Requirements
 
 - Ubuntu 24.04 LTS or Ubuntu 26.04 LTS (GNOME Wayland)
-- [`linux-surface`](https://github.com/linux-surface/linux-surface) kernel, `iptsd`, `libwacom-surface`, and `intel-media-va-driver-non-free`
-- Secure Boot disabled in Surface UEFI (required only for hibernation)
+- [`linux-surface`](https://github.com/linux-surface/linux-surface/wiki/Installation-and-Setup) kernel and `iptsd` installed
+- Secure Boot disabled in Surface UEFI (only needed if you want hibernation)
 
-### Install
+### Step 1: Download and run the installer
+
+Open Terminal and run the following commands as your **normal desktop user** (do not prefix `./install.sh` with `sudo`; the script will prompt for your password when needed):
 
 ```bash
+sudo apt update && sudo apt install -y git
 git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
 cd surface-pro-4-ubuntu-tuning
-
-# Interactive module selection
 ./install.sh
+```
 
-# Install all standard modules non-interactively
+The installer walks through 8 modules one by one. Press `Enter` to install a module, or type `n` to skip it. To install all standard modules automatically without prompts:
+
+```bash
 ./install.sh --all
 ```
 
-Optional flags (disabled by default):
+Required packages (`systemd-zram-generator`, `intel-media-va-driver-non-free`), PipeWire default speaker EQ routing, and GNOME 46–50 extensions are configured automatically.
 
-- `--setup-hibernate`: Creates a 4.5 GB zero-filled `/swap.img` and configures `resume` + 30-minute `suspend-then-hibernate` (`dracut` or `initramfs-tools`).
-- `--enable-mitigations-off`: Appends `mitigations=off` to GRUB (reduces Spectre/Meltdown mitigation overhead on 6th-gen Skylake; lowers side-channel isolation).
+### Step 2: Reboot and verify
+
+```bash
+sudo reboot
+```
+
+After rebooting, you can confirm the core changes are active:
+
+```bash
+zramctl                                           # zstd zRAM active
+wpctl status | grep -A 5 "Sinks:"                 # Surface Pro 4 Speaker EQ set as default
+iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get power_save
+```
+
+### Optional flags
+
+Disabled by default; pass them to `./install.sh` if needed:
+
+- `--setup-hibernate`: Creates a 4.5 GB zero-filled `/swap.img` and enables 30-minute `suspend-then-hibernate` (`dracut` or `initramfs-tools`).
+- `--enable-mitigations-off`: Appends `mitigations=off` to GRUB (reduces Skylake mitigation overhead; lowers side-channel isolation).
 - `--disable-auto-updates`: Disables APT periodic upgrades and runs `snap refresh --hold=forever`.
 
 ### Uninstall
 
 ```bash
 ./uninstall.sh
+sudo reboot
 ```
-
-Reboot after installing or uninstalling so kernel parameters, `modprobe` options, `dracut` images, and GNOME Shell extensions reload cleanly.
 
 ## Repository Structure
 

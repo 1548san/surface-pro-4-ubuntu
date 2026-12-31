@@ -65,38 +65,59 @@ Surface Pro 4 直接安装原版 Ubuntu 后，通常会遇到以下硬件与系�
 
 ## 安装方法
 
-### 环境要求
+### 准备工作
 
-- Ubuntu 24.04 LTS 或 Ubuntu 26.04 LTS（GNOME Wayland）
-- 已安装 [`linux-surface`](https://github.com/linux-surface/linux-surface) 内核、`iptsd`、`libwacom-surface`、`intel-media-va-driver-non-free`
-- 如需配置硬盘休眠，须先在 Surface UEFI 中关闭 Secure Boot
+- Ubuntu 24.04 LTS 或 Ubuntu 26.04 LTS（GNOME Wayland 桌面）
+- 已按照官方指南安装 [`linux-surface`](https://github.com/linux-surface/linux-surface/wiki/Installation-and-Setup) 内核与 `iptsd` 触控驱动
+- 如需启用硬盘休眠，须先在 Surface UEFI 中关闭 Secure Boot
 
-### 安装
+### 第一步：下载并运行安装脚本
+
+打开终端，直接以**当前普通用户**执行以下命令（请勿使用 `sudo ./install.sh`，脚本在需要权限时会自动提示输入密码）：
 
 ```bash
+sudo apt update && sudo apt install -y git
 git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
 cd surface-pro-4-ubuntu-tuning
-
-# 交互式按模块选择安装
 ./install.sh
+```
 
-# 非交互安装全部标准模块
+脚本会逐项询问 8 个模块：直接按回车安装，输入 `n` 跳过。如果希望一键安装全部标准模块：
+
+```bash
 ./install.sh --all
 ```
 
-可选参数（默认不启用）：
+脚本会自动补齐缺失依赖（`systemd-zram-generator`、`intel-media-va-driver-non-free`），并自动将扬声器 EQ 设为默认输出、兼容 GNOME 46–50 扩展。
 
-- `--setup-hibernate`：创建 4.5 GB 连续写零的 `/swap.img` 并配置 `resume` 与 30 分钟 `suspend-then-hibernate`（自动适配 `dracut` 或 `initramfs-tools`）。
-- `--enable-mitigations-off`：在 GRUB 中添加 `mitigations=off`（降低 6 代 Skylake 的漏洞缓解性能开销，同时降低侧信道隔离保护）。
+### 第二步：重启并检查
+
+```bash
+sudo reboot
+```
+
+重启后，可在终端运行以下三条命令确认核心项目已生效：
+
+```bash
+zramctl                                           # 查看 zstd zRAM 是否启用
+wpctl status | grep -A 5 "Sinks:"                 # 确认 Surface Pro 4 Speaker EQ 为默认输出
+iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get power_save
+```
+
+### 可选参数
+
+以下选项默认关闭，有需要时可附加在 `./install.sh` 后运行：
+
+- `--setup-hibernate`：创建 4.5 GB 连续写零的 `/swap.img` 并配置 30 分钟 `suspend-then-hibernate`（自动适配 `dracut` 或 `initramfs-tools`）。
+- `--enable-mitigations-off`：在 GRUB 中添加 `mitigations=off`（降低 6 代 Skylake 漏洞缓解性能开销，同时降低侧信道隔离保护）。
 - `--disable-auto-updates`：关闭 APT 定时自动更新并执行 `snap refresh --hold=forever`。
 
 ### 卸载与回滚
 
 ```bash
 ./uninstall.sh
+sudo reboot
 ```
-
-安装或卸载完成后需重启一次，以使内核启动参数、`modprobe` 配置、`dracut` 镜像与 GNOME 扩展生效。
 
 ## 目录结构
 

@@ -65,28 +65,50 @@ EasyEffects などの外部 DSP デーモンを用いず、`audio/10-speaker-eq.
 
 ## インストール
 
-### 前提条件
+### 準備
 
 - Ubuntu 24.04 LTS または Ubuntu 26.04 LTS（GNOME Wayland）
-- [`linux-surface`](https://github.com/linux-surface/linux-surface) カーネル、`iptsd`、`libwacom-surface`、`intel-media-va-driver-non-free`
-- 休止状態を有効にする場合は Surface UEFI で Secure Boot を無効化
+- 公式手順に沿って [`linux-surface`](https://github.com/linux-surface/linux-surface/wiki/Installation-and-Setup) カーネルおよび `iptsd` を導入済みであること
+- 休止状態を使う場合のみ、Surface UEFI で Secure Boot を無効化しておくこと
 
-### 実行
+### 手順 1：ダウンロードとインストール実行
+
+端末を開き、**通常のデスクトップユーザー**のまま以下を実行します（`sudo ./install.sh` とは実行しないでください。必要な箇所でパスワード入力を求められます）：
 
 ```bash
+sudo apt update && sudo apt install -y git
 git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
 cd surface-pro-4-ubuntu-tuning
-
-# モジュール単位の対話インストール
 ./install.sh
+```
 
-# 標準モジュールを一括インストール
+8 つのモジュールを順に確認します。Enter で導入、`n` でスキップできます。標準モジュールを一括導入する場合は次を実行します：
+
+```bash
 ./install.sh --all
 ```
 
-任意オプション（デフォルト無効）：
+不足パッケージ（`systemd-zram-generator`・`intel-media-va-driver-non-free`）の補完、PipeWire スピーカー EQ の既定出力切替、および GNOME 46〜50 拡張の有効化は自動で処理されます。
 
-- `--setup-hibernate`：4.5 GB のゼロ埋め `/swap.img` を作成し、`resume` および 30 分後 `suspend-then-hibernate` を設定します（`dracut` / `initramfs-tools` 自動判別）。
+### 手順 2：再起動と動作確認
+
+```bash
+sudo reboot
+```
+
+再起動後、次のコマンドで主要項目が有効になっているか確認できます：
+
+```bash
+zramctl                                           # zstd zRAM の有効確認
+wpctl status | grep -A 5 "Sinks:"                 # Surface Pro 4 Speaker EQ が既定出力か確認
+iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get power_save
+```
+
+### 任意オプション
+
+デフォルトでは無効です。必要な場合のみ `./install.sh` に追加してください：
+
+- `--setup-hibernate`：4.5 GB のゼロ埋め `/swap.img` を作成し、30 分後 `suspend-then-hibernate` を設定します（`dracut` / `initramfs-tools` 自動判別）。
 - `--enable-mitigations-off`：GRUB に `mitigations=off` を追加します（第 6 世代 Skylake の緩和策オーバーヘッドを削減しますが、サイドチャネル分離は低下します）。
 - `--disable-auto-updates`：APT の自動更新を無効化し、`snap refresh --hold=forever` を設定します。
 
@@ -94,9 +116,8 @@ cd surface-pro-4-ubuntu-tuning
 
 ```bash
 ./uninstall.sh
+sudo reboot
 ```
-
-適用・削除後はカーネル引数、`modprobe` 設定、`dracut` イメージ、GNOME 拡張を反映させるため一度再起動してください。
 
 ## ディレクトリ構成
 

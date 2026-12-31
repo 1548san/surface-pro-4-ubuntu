@@ -15,15 +15,31 @@ export default class OskToggleExtension extends Extension {
         });
         this._button.add_child(icon);
 
-        const clickGesture = new Clutter.ClickGesture();
-        clickGesture.connect('recognize', () => {
+        const toggle = () => {
             if (Main.keyboard.visible) {
                 Main.keyboard.close();
             } else {
                 Main.keyboard.open(Main.layoutManager.primaryIndex);
             }
-        });
-        this._button.add_action(clickGesture);
+        };
+
+        if (typeof Clutter.ClickGesture === 'function') {
+            const clickGesture = new Clutter.ClickGesture();
+            clickGesture.connect('recognize', toggle);
+            this._button.add_action(clickGesture);
+        } else {
+            this._button.connect('button-press-event', () => {
+                toggle();
+                return Clutter.EVENT_STOP;
+            });
+            this._button.connect('touch-event', (_actor, event) => {
+                if (event.type() === Clutter.EventType.TOUCH_BEGIN) {
+                    toggle();
+                    return Clutter.EVENT_STOP;
+                }
+                return Clutter.EVENT_PROPAGATE;
+            });
+        }
 
         Main.panel.addToStatusArea(this.uuid, this._button, 1, 'right');
     }

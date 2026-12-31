@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Error: Do not run this script with sudo. Run ./uninstall.sh as your normal desktop user." >&2
+    exit 1
+fi
+
 echo "=== Surface Pro 4 Ubuntu Tuning Uninstaller / Rollback ==="
 sudo -v
 
@@ -48,6 +53,7 @@ sudo rm -f \
     /usr/local/sbin/surface-power-button.py \
     /usr/local/libexec/emit-prtsc.py \
     /usr/local/bin/system-screenshot \
+    /etc/sudoers.d/surface-screenshot \
     /var/lib/alc298-boot-state.json
 
 # Remove user configs & extensions

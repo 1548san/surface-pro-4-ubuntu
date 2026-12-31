@@ -33,6 +33,11 @@ USAGE
     esac
 done
 
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Error: Do not run this script with sudo. Run ./install.sh as your normal desktop user." >&2
+    exit 1
+fi
+
 ask() {
     local prompt="$1"
     if [ "$ALL_MODE" -eq 1 ]; then
@@ -46,6 +51,10 @@ ask() {
 }
 
 echo "=== Surface Pro 4 Ubuntu Tuning Installer ==="
+if ! uname -r | grep -qi "surface"; then
+    echo "Note: Current kernel ($(uname -r)) is not linux-surface."
+    echo "      Install linux-surface first for full touchscreen and hardware support."
+fi
 echo "Requesting sudo privileges..."
 sudo -v
 
@@ -63,7 +72,9 @@ if ask "1/8 Install Wi-Fi fixes (Marvell 88W8897 powersave off, ASPM L1.2 off, s
     fi
     sudo nmcli general reload 2>/dev/null || true
     WIFI_DEV=$(nmcli -t -f DEVICE,TYPE dev 2>/dev/null | awk -F: '$2=="wifi"{print $1; exit}')
-    [ -n "${WIFI_DEV:-}" ] && sudo iw dev "$WIFI_DEV" set power_save off 2>/dev/null || true
+    if [ -n "${WIFI_DEV:-}" ] && command -v iw >/dev/null 2>&1; then
+        sudo iw dev "$WIFI_DEV" set power_save off 2>/dev/null || true
+    fi
 fi
 
 # 2. Audio (ALC298 mic fix + PipeWire native 20-band Speaker EQ)
@@ -82,6 +93,27 @@ if ask "2/8 Install Audio fixes (ALC298 phantom jack/suspend COEF fix + PipeWire
     cp "$REPO_DIR/audio/10-speaker-eq.conf" "$HOME/.config/pipewire/pipewire.conf.d/"
     gsettings set org.gnome.desktop.sound allow-volume-above-100-percent false 2>/dev/null || true
     systemctl --user restart pipewire pipewire-pulse wireplumber 2>/dev/null || true
+    sleep 2
+    python3 - <<'PY'
+import json, subprocess
+try:
+    nodes = json.loads(subprocess.check_output(['pw-dump'], text=True))
+    hw_id = eq_id = None
+    for obj in nodes:
+        props = obj.get('info', {}).get('props', {})
+        name = props.get('node.name')
+        if name == 'alsa_output.pci-0000_00_1f.3.analog-stereo':
+            hw_id = obj.get('id')
+        elif name == 'speaker_eq_sink':
+            eq_id = obj.get('id')
+    if hw_id is not None:
+        subprocess.run(['wpctl', 'set-mute', str(hw_id), '0'], check=False)
+        subprocess.run(['wpctl', 'set-volume', str(hw_id), '1.0'], check=False)
+    if eq_id is not None:
+        subprocess.run(['wpctl', 'set-default', str(eq_id)], check=False)
+except Exception:
+    pass
+PY
 fi
 
 # 3. Touchscreen (iptsd tuning)
@@ -113,12 +145,21 @@ if ask "4/8 Install Power button (short=lock, long=shutdown) & 3-tier auto AC/Ba
     sudo systemctl daemon-reload
     sudo systemctl enable --now surface-power-button.service auto-power-profile.timer
     sudo systemd-tmpfiles --create /etc/tmpfiles.d/99-intel-hwp-boost.conf 2>/dev/null || true
+    id -Gn | grep -qw adm || sudo usermod -aG adm "$USER" 2>/dev/null || true
     sudo /usr/local/sbin/auto-power-profile.sh 2>/dev/null || true
 fi
 
 # 5. Low-RAM (zRAM zstd, KSM, sysctl), Kernel/GPU/NVMe, BBR & DoT DNS, Chrome Memory Saver
 if ask "5/8 Install System tuning (zRAM zstd, KSM, BBR, DoT DNS, i915 FBC/HuC, preempt=full, Chrome Memory Saver)?"; then
     echo "-> Installing System & Memory module..."
+    MISSING_PKGS=()
+    dpkg -s systemd-zram-generator >/dev/null 2>&1 || MISSING_PKGS+=(systemd-zram-generator)
+    dpkg -s intel-media-va-driver-non-free >/dev/null 2>&1 || MISSING_PKGS+=(intel-media-va-driver-non-free)
+    if [ "${#MISSING_PKGS[@]}" -gt 0 ]; then
+        echo "   Installing packages: ${MISSING_PKGS[*]}..."
+        sudo apt-get update -qq && sudo apt-get install -y "${MISSING_PKGS[@]}" || true
+    fi
+
     sudo mkdir -p /etc/systemd /etc/sysctl.d /etc/modules-load.d /etc/systemd/resolved.conf.d /etc/modprobe.d /etc/udev/rules.d /etc/tmpfiles.d /etc/systemd/journald.conf.d /etc/opt/chrome/policies/managed /etc/default/grub.d
     sudo cp "$REPO_DIR/system/zram-generator.conf" /etc/systemd/
     sudo cp "$REPO_DIR/system/99-surface-lowram-zram.conf" /etc/sysctl.d/
@@ -147,6 +188,8 @@ EOF
     sudo modprobe tcp_bbr 2>/dev/null || true
     sudo sysctl --system >/dev/null 2>&1 || true
     sudo systemd-tmpfiles --create /etc/tmpfiles.d/99-ksm.conf 2>/dev/null || true
+    sudo systemctl daemon-reload
+    sudo systemctl start systemd-zram-setup@zram0.service 2>/dev/null || true
     sudo systemctl restart systemd-resolved 2>/dev/null || true
     systemctl --user daemon-reload 2>/dev/null || true
 fi
@@ -160,10 +203,20 @@ if ask "6/8 Install GNOME extensions (0.6x anim speed, CPU/Watt/RAM desktop widg
         cp -r "$REPO_DIR/gnome-extensions/$ext/." "$HOME/.local/share/gnome-shell/extensions/$ext/"
     done
 
-    sudo mkdir -p /usr/local/libexec /usr/local/bin
+    sudo mkdir -p /usr/local/libexec /usr/local/bin /etc/sudoers.d
     sudo install -m 755 "$REPO_DIR/screenshot/emit-prtsc.py" /usr/local/libexec/emit-prtsc.py
     sudo install -m 755 "$REPO_DIR/screenshot/system-screenshot" /usr/local/bin/system-screenshot
     cp "$REPO_DIR/screenshot/system-screenshot.desktop" "$HOME/.local/share/applications/"
+
+    # Allow passwordless execution of emit-prtsc.py only so the Dock Screenshot button works
+    SUDOERS_TARGET="%sudo"
+    id -Gn | grep -qw sudo || SUDOERS_TARGET="$USER"
+    printf '%s ALL=(root) NOPASSWD: /usr/local/libexec/emit-prtsc.py\n' "$SUDOERS_TARGET" | sudo tee /etc/sudoers.d/surface-screenshot >/dev/null
+    sudo chmod 0440 /etc/sudoers.d/surface-screenshot
+    if ! sudo visudo -cf /etc/sudoers.d/surface-screenshot >/dev/null 2>&1; then
+        echo "WARNING: Invalid sudoers syntax for surface-screenshot; removing file." >&2
+        sudo rm -f /etc/sudoers.d/surface-screenshot
+    fi
 
     # GNOME HiDPI, Dock & subtle animation trims
     gsettings set org.gnome.mutter experimental-features "['scale-monitor-framebuffer', 'xwayland-native-scaling']" 2>/dev/null || true
@@ -220,6 +273,9 @@ if [ "$OPT_HIBERNATE" -eq 1 ] || ( [ "$ALL_MODE" -eq 0 ] && ask "8/8 [Optional] 
         sudo chmod 600 /swap.img
         sudo mkswap /swap.img >/dev/null
         sudo swapon /swap.img
+        if ! grep -qE '^/swap\.img[[:space:]]' /etc/fstab 2>/dev/null; then
+            echo '/swap.img none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+        fi
 
         ROOT_UUID=$(findmnt -no UUID /)
         RESUME_OFFSET=$(sudo filefrag -v /swap.img | awk '$1=="0:"{gsub(/\.\./,"",$4); print $4}')

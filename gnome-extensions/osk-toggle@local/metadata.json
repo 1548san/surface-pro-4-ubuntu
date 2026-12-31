@@ -2,5 +2,5 @@
   "uuid": "osk-toggle@local",
   "name": "OSK Quick Toggle",
   "description": "One-tap top bar button to open or close the GNOME on-screen keyboard.",
-  "shell-version": ["50"]
+  "shell-version": ["46", "47", "48", "49", "50"]
 }

@@ -2,5 +2,5 @@
   "uuid": "sysmon-desktop@local",
   "name": "Desktop System Monitor",
   "description": "Lightweight desktop widget showing real-time CPU and RAM usage on the wallpaper.",
-  "shell-version": ["50"]
+  "shell-version": ["46", "47", "48", "49", "50"]
 }
