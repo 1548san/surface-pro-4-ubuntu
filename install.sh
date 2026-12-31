@@ -74,9 +74,6 @@ if ask "1/8 Install Wi-Fi fixes (Marvell 88W8897 powersave off, ASPM L1.2 off, s
     sudo cp "$REPO_DIR/wifi/99-mwifiex-aspm.rules" /etc/udev/rules.d/
     sudo install -m 755 "$REPO_DIR/wifi/99-surface-wifi" /usr/lib/systemd/system-sleep/99-surface-wifi
 
-    if [ -f /etc/NetworkManager/NetworkManager.conf ] && ! grep -q "wifi.scan-rand-mac-address=no" /etc/NetworkManager/NetworkManager.conf; then
-        printf '\n[device]\nwifi.scan-rand-mac-address=no\n' | sudo tee -a /etc/NetworkManager/NetworkManager.conf >/dev/null
-    fi
     sudo nmcli general reload 2>/dev/null || true
     WIFI_DEV=$(nmcli -t -f DEVICE,TYPE dev 2>/dev/null | awk -F: '$2=="wifi"{print $1; exit}')
     if [ -n "${WIFI_DEV:-}" ] && command -v iw >/dev/null 2>&1; then
@@ -329,8 +326,13 @@ if [ "$OPT_HIBERNATE" -eq 1 ] || ( [ "$ALL_MODE" -eq 0 ] && ask "8/8 [Optional] 
         sudo tee /etc/default/grub.d/99-hibernate.cfg >/dev/null <<EOF
 GRUB_CMDLINE_LINUX_DEFAULT="\$GRUB_CMDLINE_LINUX_DEFAULT resume=UUID=$ROOT_UUID resume_offset=$RESUME_OFFSET"
 EOF
-        sudo mkdir -p /etc/systemd/sleep.conf.d /etc/polkit-1/rules.d
+        sudo mkdir -p /etc/systemd/sleep.conf.d /etc/systemd/logind.conf.d /etc/polkit-1/rules.d
         sudo cp "$REPO_DIR/power/99-suspend-then-hibernate.conf" /etc/systemd/sleep.conf.d/
+        sudo tee /etc/systemd/logind.conf.d/99-surface-lid-hibernate.conf >/dev/null <<'EOF'
+[Login]
+HandleLidSwitch=suspend-then-hibernate
+HandleLidSwitchExternalPower=suspend
+EOF
         sudo cp "$REPO_DIR/power/10-enable-hibernate.rules" /etc/polkit-1/rules.d/
 
         if command -v dracut >/dev/null 2>&1; then

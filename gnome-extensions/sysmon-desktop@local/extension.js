@@ -12,6 +12,15 @@ const MARGIN_TOP = 46;
 export default class DesktopSysMonExtension extends Extension {
     enable() {
         this._decoder = new TextDecoder('utf-8');
+        const lang = (GLib.get_language_names()[0] || 'en').toLowerCase();
+        if (lang.startsWith('zh')) {
+            this._labels = {title: '系统监控 · Surface Pro', mem: '内存', swap: 'zRAM / 交换'};
+        } else if (lang.startsWith('ja')) {
+            this._labels = {title: 'システム監視 · Surface Pro', mem: 'メモリ', swap: 'zRAM / Swap'};
+        } else {
+            this._labels = {title: 'System Monitor · Surface Pro', mem: 'RAM', swap: 'zRAM / Swap'};
+        }
+
         this._prevTotal = 0;
         this._prevIdle = 0;
         this._prevEnergy = null;
@@ -26,12 +35,12 @@ export default class DesktopSysMonExtension extends Extension {
         });
 
         const title = new St.Label({
-            text: '系统监控 · Surface Pro',
+            text: this._labels.title,
             style_class: 'sysmon-title',
         });
         this._card.add_child(title);
 
-        // CPU 行
+        // CPU row
         const cpuRow = new St.BoxLayout({style_class: 'sysmon-row'});
         cpuRow.add_child(new St.Label({text: 'CPU', style_class: 'sysmon-label', x_expand: true}));
         this._cpuVal = new St.Label({text: '0%', style_class: 'sysmon-value'});
@@ -43,9 +52,9 @@ export default class DesktopSysMonExtension extends Extension {
         cpuBarBg.add_child(this._cpuBarFill);
         this._card.add_child(cpuBarBg);
 
-        // 内存行
+        // Memory row
         const memRow = new St.BoxLayout({style_class: 'sysmon-row'});
-        memRow.add_child(new St.Label({text: '内存', style_class: 'sysmon-label', x_expand: true}));
+        memRow.add_child(new St.Label({text: this._labels.mem, style_class: 'sysmon-label', x_expand: true}));
         this._memVal = new St.Label({text: '0%', style_class: 'sysmon-value'});
         memRow.add_child(this._memVal);
         this._card.add_child(memRow);
@@ -55,8 +64,8 @@ export default class DesktopSysMonExtension extends Extension {
         memBarBg.add_child(this._memBarFill);
         this._card.add_child(memBarBg);
 
-        // Swap / zRAM 小字行
-        this._swapLabel = new St.Label({text: 'zRAM / 交换: 0.0 GiB', style_class: 'sysmon-sub'});
+        // Swap / zRAM row
+        this._swapLabel = new St.Label({text: `${this._labels.swap}: 0.0 GiB`, style_class: 'sysmon-sub'});
         this._card.add_child(this._swapLabel);
 
         Main.layoutManager._backgroundGroup.add_child(this._card);
@@ -92,10 +101,14 @@ export default class DesktopSysMonExtension extends Extension {
     }
 
     _readText(path) {
-        const [ok, bytes] = GLib.file_get_contents(path);
-        if (!ok)
+        try {
+            const [ok, bytes] = GLib.file_get_contents(path);
+            if (!ok)
+                return '';
+            return this._decoder.decode(bytes);
+        } catch (_e) {
             return '';
-        return this._decoder.decode(bytes);
+        }
     }
 
     _update() {
@@ -161,7 +174,7 @@ export default class DesktopSysMonExtension extends Extension {
             const swapFreeKb = mem.SwapFree || 0;
             const swapUsedGib = (Math.max(0, swapTotalKb - swapFreeKb) / 1048576).toFixed(2);
             const swapTotalGib = (swapTotalKb / 1048576).toFixed(1);
-            this._swapLabel.set_text(`zRAM / 交换: ${swapUsedGib} / ${swapTotalGib} GiB`);
+            this._swapLabel.set_text(`${this._labels.swap}: ${swapUsedGib} / ${swapTotalGib} GiB`);
         } catch (_e) {
             // 忽略单次采样错误，保持桌面稳定
         }

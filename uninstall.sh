@@ -32,7 +32,9 @@ sudo rm -f \
     /etc/modules-load.d/bbr.conf \
     /etc/systemd/resolved.conf.d/99-dot-fast-dns.conf \
     /etc/systemd/journald.conf.d/99-size-limit.conf \
+    /etc/systemd/zram-generator.conf \
     /etc/systemd/logind.conf.d/99-surface-power-button.conf \
+    /etc/systemd/logind.conf.d/99-surface-lid-hibernate.conf \
     /etc/systemd/sleep.conf.d/99-suspend-then-hibernate.conf \
     /etc/polkit-1/rules.d/10-enable-hibernate.rules \
     /etc/opt/chrome/policies/managed/99-memory-saver.json \
@@ -41,6 +43,7 @@ sudo rm -f \
     /etc/default/grub.d/99-hibernate.cfg \
     /etc/default/grub.d/99-mitigations-off.cfg \
     /etc/dracut.conf.d/99-resume.conf \
+    /etc/initramfs-tools/conf.d/resume \
     /etc/systemd/system/alc298-save-boot-state.service \
     /etc/systemd/system/auto-power-profile.service \
     /etc/systemd/system/auto-power-profile.timer \
@@ -111,6 +114,7 @@ gsettings reset org.gnome.shell.extensions.dash-to-dock hide-delay 2>/dev/null |
 sudo systemctl daemon-reload
 sudo udevadm control --reload-rules 2>/dev/null || true
 sudo update-grub 2>/dev/null || true
+sudo snap refresh --unhold 2>/dev/null || true
 systemctl --user daemon-reload 2>/dev/null || true
 systemctl --user restart pipewire pipewire-pulse wireplumber 2>/dev/null || true
 

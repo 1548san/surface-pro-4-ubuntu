@@ -75,8 +75,10 @@ for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
 done
 [ -w /sys/devices/system/cpu/intel_pstate/min_perf_pct ] && echo "$MIN_PERF" > /sys/devices/system/cpu/intel_pstate/min_perf_pct 2>/dev/null || true
 for cpu in /sys/devices/system/cpu/cpu[0-9]*; do
-    for st in state6 state7 state8; do
-        [ -w "$cpu/cpuidle/$st/disable" ] && echo "$DISABLE_DEEP_C" > "$cpu/cpuidle/$st/disable" 2>/dev/null || true
+    for st in "$cpu"/cpuidle/state*; do
+        case "$(cat "$st/name" 2>/dev/null)" in
+            C8*|C9*|C10*) [ -w "$st/disable" ] && echo "$DISABLE_DEEP_C" > "$st/disable" 2>/dev/null || true ;;
+        esac
     done
 done
 

@@ -3,6 +3,7 @@
 import fcntl
 import os
 import struct
+import subprocess
 import time
 
 UI_SET_EVBIT = 0x40045564
@@ -15,6 +16,10 @@ EV_SYN = 0x00
 EV_KEY = 0x01
 SYN_REPORT = 0x00
 KEY_SYSRQ = 99  # Print Screen
+
+if not os.path.exists("/dev/uinput"):
+    subprocess.run(["/sbin/modprobe", "uinput"], check=False)
+    time.sleep(0.1)
 
 fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
 try:
