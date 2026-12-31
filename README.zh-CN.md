@@ -2,43 +2,95 @@
 
 [English](./README.md) | 简体中文 | [日本語](./README.ja.md)
 
-适用于 **Microsoft Surface Pro 4**（Ubuntu GNOME Wayland + `linux-surface`）的系统配置、硬件问题修复与性能调优脚本集。
+面向 **Microsoft Surface Pro 4（Ubuntu GNOME Wayland + `linux-surface`）** 的一站式硬件修复、扬声器声学调音、自动功耗调度与低内存优化方案。
 
-本仓库在 **Surface Pro 4（Core m3-6Y30、4 GB LPDDR3、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** 上完成开发与实测。功耗与核显频率脚本会自动读取当前硬件上限，同时兼容 i5 / i7 型号。
+本仓库在 **Surface Pro 4（Core m3-6Y30、4 GB 内存、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** 上完成开发与实测；同时兼容 **Ubuntu 24.04 LTS（GNOME 46）** 及 **i5 / i7** 型号（核显与 CPU 上限均在运行时自动读取）。
 
-## 背景与解决的问题
+## 能解决什么问题、提升多少效果
 
-Surface Pro 4 直接安装原版 Ubuntu 后，通常会遇到以下硬件与系统问题：
+以下为 4 GB 内存 Core m3-6Y30 机型对比原版 Ubuntu 的实测与综合提升：
 
-- **Marvell 88W8897（`mwifiex_pcie`）无线网卡**：在开启 Wi-Fi 省电或 PCIe ASPM L1.2 时，`s2idle` 休眠唤醒后固件频繁超时（`Timeout cmd id = 0x10` / `FW is in bad state`），断网约 60–70 秒甚至无法恢复。
-- **Realtek ALC298 声卡与麦克风**：3.5mm 麦克风引脚（`0x18`）在未插耳机时误报插入导致内置麦克风（`0x12`）不可用；进入 `s2idle` 休眠后 BIOS 初始化的引脚与 COEF 寄存器被清空，唤醒后录音异常或无声。
-- **内置扬声器音质**：缺少 Windows 驱动中针对 Surface Pro 4 腔体调校的分声道均衡曲线，直出声音偏小且单薄。
-- **待机耗电**：设备在 Linux 下仅支持 `s2idle`，合盖过夜耗电约 15%–30%。
-- **4 GB 内存压力**：默认磁盘 swap 与较多后台服务在多开浏览器和 Electron 应用时容易卡顿。
-
-本仓库全部通过 Linux 原生配置文件（`conf.d`、`udev`、`systemd`、`PipeWire`）实现，不依赖额外图形化常驻后台软件。
-
-## 优化前后对比
-
-以下为 Surface Pro 4（Core m3-6Y30、4 GB 内存、Ubuntu 26.04 LTS）实测结果：
-
-| 项目 | 原版 Ubuntu 默认 | 应用本配置后 |
+| 维度 | 实测 / 综合提升 | 日常体验变化 |
 | :--- | :--- | :--- |
-| `s2idle` 唤醒后 Wi-Fi | 固件超时卡死（约 60–70 秒断网） | 休眠前后安全重载 `mwifiex_pcie`（约 3–5 秒重连） |
-| Wi-Fi 省电 / ASPM L1.2 | `on` / `1` | `off` / `0`（同时设置 `scan-rand-mac = no`） |
-| 内置麦克风（`ALC298`） | `0x18` 误检抢占；唤醒后爆音或无声 | `alc298-surface.fw` 修复 + 唤醒还原 BIOS COEF |
-| 扬声器调音 | ALSA 原始平直输出 | PipeWire 原生独立左/右 20 段 EQ |
-| 内存压缩 | 仅硬盘 swap 或 `lz4`（约 2.25:1） | `zstd` zRAM（实测约 3.4:1）+ KSM `smart_scan` |
-| 内核抢占 / I/O 睿频 | `PREEMPT_LAZY`、`hwp_dynamic_boost = 0` | `preempt=full`、`hwp_dynamic_boost = 1` |
-| 网络协议栈 | TCP `cubic` + 路由器明文 DNS | TCP `BBR` + `fq` + `tcp_fastopen = 3` + DoT 加密 DNS |
-| 开机系统服务 | 49+ 个服务 | 37 个核心服务（0 失败单元），日志上限 30M |
-| 合盖过夜耗电 | 约 15%–30%（`s2idle`） | 约 0%–2%（30 分钟后 `suspend-then-hibernate`） |
+| **触控、滚动与界面流畅度** | **+40% ～ +60%** | `preempt=full`、插电核显 `800 MHz` 保底、关 C8–C10 唤醒延迟、`0.6x` 轻快动画 |
+| **应用冷 / 热启动速度** | **+25% ～ +40%** | `hwp_dynamic_boost=1`、插电 `performance` 调度、`vfs_cache_pressure=50`、NVMe 优化 |
+| **4 GB 内存多任务承载** | **+60% ～ +100%** | `zstd` zRAM（实测 ~3.4:1 压缩比）、KSM 同页合并、Chrome 内存节省、精简后台服务 |
+| **插电 CPU 持续算力** | **+15% ～ +25%** | 插电功耗墙调至 `22 W` / `25 W`（`56 s` 窗口），可选 `mitigations=off` |
+| **1080p 在线视频 CPU 占用** | **降低 40% ～ 60%** | Intel `iHD` 硬件解码、`i915` FBC/HuC、Chrome Wayland 零拷贝硬解 |
+| **合盖过夜待机耗电** | **省电 70% ～ 90%** | 从 `s2idle` 一晚掉电 15%–30% 降至 ~0–2%（30 分钟自动转硬盘休眠） |
+| **休眠唤醒 Wi-Fi** | **卡死 60–70 秒 → 3–5 秒** | 关闭 `mwifiex` 省电与 ASPM L1.2，休眠前后安全重载网卡 |
+| **麦克风与扬声器** | **失效/单薄 → 接近 Windows** | 修复 ALC298 假插孔与唤醒爆音，PipeWire 原生 20 段分声道扬声器 EQ |
 
-完整参数与实测数据对比见：[简体中文](./docs/BEFORE-AFTER-BENCHMARK.zh-CN.md) | [English](./docs/BEFORE-AFTER-BENCHMARK.md) | [日本語](./docs/BEFORE-AFTER-BENCHMARK.ja.md)
+完整逐项参数与实测报表：[简体中文](./docs/BEFORE-AFTER-BENCHMARK.zh-CN.md) | [English](./docs/BEFORE-AFTER-BENCHMARK.md) | [日本語](./docs/BEFORE-AFTER-BENCHMARK.ja.md)
 
-## 自动电源与硬件调度
+## 快速安装
 
-`power/auto-power-profile.sh` 通过 `udev`（插拔电源事件）、`systemd` 定时器（每 60 秒）与 `systemd-sleep` 唤醒钩子自动切换以下三档配置：
+### 准备工作
+
+- Ubuntu 24.04 LTS 或 Ubuntu 26.04 LTS（GNOME Wayland 桌面）
+- 已按官方说明安装 [`linux-surface`](https://github.com/linux-surface/linux-surface/wiki/Installation-and-Setup) 内核与 `iptsd` 触控驱动
+- 如需启用硬盘休眠，须先在 Surface UEFI 中关闭 Secure Boot
+
+### 方式一：终端直接安装（普通用户推荐）
+
+打开终端，直接以**当前普通用户**执行以下命令（切勿使用 `sudo ./install.sh`，脚本在需要权限时会自动提示输入密码）：
+
+```bash
+sudo apt update && sudo apt install -y git
+git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
+cd surface-pro-4-ubuntu-tuning
+
+# 交互式逐项选择模块（回车安装，输入 n 跳过）
+./install.sh
+
+# 或一键应用与参考机 100% 一致的完整配置
+./install.sh --full
+```
+
+安装完成后重启一次：
+
+```bash
+sudo reboot
+```
+
+常用参数说明：
+
+- `./install.sh --all`：非交互安装全部标准模块（1–7），不改动 swap、CPU 漏洞缓解与系统自动更新。
+- `./install.sh --full`：**100% 复刻参考机完整状态**（等同 `--all --setup-hibernate --enable-mitigations-off --disable-auto-updates`）。
+- 也可按需单独追加：
+  - `--setup-hibernate`：创建 4.5 GB 连续写零的 `/swap.img` 并配置 30 分钟 `suspend-then-hibernate`（自动适配 `dracut` / `initramfs-tools`）。
+  - `--enable-mitigations-off`：在 GRUB 中添加 `mitigations=off`（降低 6 代 Skylake 漏洞缓解开销，同时降低侧信道隔离保护）。
+  - `--disable-auto-updates`：关闭 APT 自动更新并暂停 Snap 后台刷新（`snap refresh --hold=forever`）。
+
+脚本会自动安装缺失依赖（`systemd-zram-generator`、`intel-media-va-driver-non-free`），并自动切换 PipeWire 默认 EQ 输出、配置 Dock 截图按钮免密规则及 GNOME 46–50 扩展。
+
+### 方式二：用 AI Agent 自动 100% 复刻
+
+如果你在本机装有 AI Agent（如 Antigravity、Claude Code、Codex CLI、Gemini CLI 或 Cursor），可以直接复制我们准备好的复刻提示词发给它。它会自动检测你的机器硬件差异（如触控版本、声卡节点、`/etc/fstab` 的 `noatime`）、完成全套部署，并逐项跑完验证清单确保 100% 生效。
+
+点击获取可直接复制的提示词：
+[AI Agent 一键 100% 复刻指南（简体中文）](./docs/AI-AGENT-PROMPT.zh-CN.md) | [English](./docs/AI-AGENT-PROMPT.md) | [日本語](./docs/AI-AGENT-PROMPT.ja.md)
+
+### 重启后快速检查
+
+```bash
+zramctl                                           # 确认 zstd zRAM 已启用
+wpctl status | grep -A 5 "Sinks:"                 # 确认 Surface Pro 4 Speaker EQ 带 * 号为默认输出
+iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get power_save
+```
+
+### 卸载与回滚
+
+如需完全恢复至原版 Ubuntu 默认设置：
+
+```bash
+./uninstall.sh
+sudo reboot
+```
+
+## 三档自动电源与硬件调度
+
+`power/auto-power-profile.sh` 通过 `udev`（插拔电源事件）、60 秒 `systemd` 定时器与 `systemd-sleep` 唤醒钩子自动切换：
 
 | 参数 | 插电 | 电池（>= 20%） | 电池（< 20%） |
 | :--- | :--- | :--- | :--- |
@@ -55,76 +107,20 @@ Surface Pro 4 直接安装原版 Ubuntu 后，通常会遇到以下硬件与系�
 
 ## 扬声器声学均衡（PipeWire 原生方案）
 
-为避免引入 EasyEffects 等额外后台进程，`audio/10-speaker-eq.conf` 直接使用 PipeWire 内置的 `libpipewire-module-filter-chain` 实现扬声器声学补偿：
+为避免引入 EasyEffects 等额外常驻软件，`audio/10-speaker-eq.conf` 直接使用 PipeWire 内置的 `libpipewire-module-filter-chain`：
 
-- 前级 `-4.5 dB` 衰减（`0.5957`），防止多频段增益导致削波失真
+- 前级 `-4.5 dB` 衰减（`0.5957`），防止多频段增益削波失真
 - `65 Hz`（`Q = 0.707`）高通滤波，保护微型扬声器振膜
 - 左右声道独立 20 段参数 EQ，输出至 `alsa_output.pci-0000_00_1f.3.analog-stereo`
 
-详细信号链说明与手动部署步骤见：[简体中文](./docs/SPEAKER-EQ-GUIDE.zh-CN.md) | [English](./docs/SPEAKER-EQ-GUIDE.md) | [日本語](./docs/SPEAKER-EQ-GUIDE.ja.md)
-
-## 安装方法
-
-### 准备工作
-
-- Ubuntu 24.04 LTS 或 Ubuntu 26.04 LTS（GNOME Wayland 桌面）
-- 已按照官方指南安装 [`linux-surface`](https://github.com/linux-surface/linux-surface/wiki/Installation-and-Setup) 内核与 `iptsd` 触控驱动
-- 如需启用硬盘休眠，须先在 Surface UEFI 中关闭 Secure Boot
-
-### 第一步：下载并运行安装脚本
-
-打开终端，直接以**当前普通用户**执行以下命令（请勿使用 `sudo ./install.sh`，脚本在需要权限时会自动提示输入密码）：
-
-```bash
-sudo apt update && sudo apt install -y git
-git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
-cd surface-pro-4-ubuntu-tuning
-./install.sh
-```
-
-脚本会逐项询问 8 个模块：直接按回车安装，输入 `n` 跳过。如果希望一键安装全部标准模块：
-
-```bash
-./install.sh --all
-```
-
-脚本会自动补齐缺失依赖（`systemd-zram-generator`、`intel-media-va-driver-non-free`），并自动将扬声器 EQ 设为默认输出、兼容 GNOME 46–50 扩展。
-
-### 第二步：重启并检查
-
-```bash
-sudo reboot
-```
-
-重启后，可在终端运行以下三条命令确认核心项目已生效：
-
-```bash
-zramctl                                           # 查看 zstd zRAM 是否启用
-wpctl status | grep -A 5 "Sinks:"                 # 确认 Surface Pro 4 Speaker EQ 为默认输出
-iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get power_save
-```
-
-### 可选参数
-
-以下选项默认关闭，有需要时可附加在 `./install.sh` 后运行：
-
-- `--setup-hibernate`：创建 4.5 GB 连续写零的 `/swap.img` 并配置 30 分钟 `suspend-then-hibernate`（自动适配 `dracut` 或 `initramfs-tools`）。
-- `--enable-mitigations-off`：在 GRUB 中添加 `mitigations=off`（降低 6 代 Skylake 漏洞缓解性能开销，同时降低侧信道隔离保护）。
-- `--disable-auto-updates`：关闭 APT 定时自动更新并执行 `snap refresh --hold=forever`。
-
-### 卸载与回滚
-
-```bash
-./uninstall.sh
-sudo reboot
-```
+详细信号链说明与手动部署步骤：[简体中文](./docs/SPEAKER-EQ-GUIDE.zh-CN.md) | [English](./docs/SPEAKER-EQ-GUIDE.md) | [日本語](./docs/SPEAKER-EQ-GUIDE.ja.md)
 
 ## 目录结构
 
 ```text
 .
-├── install.sh                 # 模块化安装脚本
-├── uninstall.sh               # 回滚卸载脚本
+├── install.sh                 # 模块化安装脚本（交互 / --all / --full）
+├── uninstall.sh               # 完整回滚卸载脚本
 ├── wifi/                      # Marvell 88W8897 NetworkManager、modprobe、udev 与休眠钩子
 ├── audio/                     # ALC298 固件补丁、COEF 保存还原脚本与 PipeWire 20 段 EQ
 ├── touch/                     # iptsd 调优与原始 IPTS 节点屏蔽规则
@@ -132,7 +128,7 @@ sudo reboot
 ├── system/                    # zRAM、KSM、sysctl、BBR、DoT DNS、i915、NVMe 与 Chrome 策略
 ├── screenshot/                # 基于 uinput 的 Dock 原生系统截图启动器
 ├── gnome-extensions/          # anim-speed、sysmon-desktop（CPU/功耗/内存）、osk-toggle、osk-no-autocap
-└── docs/                      # 中/英/日三语对比报表与扬声器 EQ 指南
+└── docs/                      # 三语对比报表、扬声器 EQ 指南与 AI Agent 1:1 复刻提示词
 ```
 
 ## 开源协议

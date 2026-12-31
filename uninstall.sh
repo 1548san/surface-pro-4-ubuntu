@@ -62,7 +62,31 @@ rm -f \
     "$HOME/.config/systemd/user/service.d/99-ksm.conf" \
     "$HOME/.config/systemd/user/scope.d/99-ksm.conf" \
     "$HOME/.config/environment.d/90-wayland-touch.conf" \
-    "$HOME/.local/share/applications/system-screenshot.desktop"
+    "$HOME/.local/share/applications/system-screenshot.desktop" \
+    "$HOME/.local/share/applications/google-chrome.desktop"
+
+# Unmask user & system services masked by module 7
+sudo systemctl unmask bolt.service colord.service saned.service 2>/dev/null || true
+for u in \
+    evolution-addressbook-factory.service evolution-calendar-factory.service \
+    evolution-source-registry.service localsearch-3.service \
+    gvfs-afc-volume-monitor.service gvfs-goa-volume-monitor.service \
+    gvfs-gphoto2-volume-monitor.service \
+    org.gnome.SettingsDaemon.Color.service org.gnome.SettingsDaemon.Housekeeping.service \
+    org.gnome.SettingsDaemon.PrintNotifications.service org.gnome.SettingsDaemon.Sharing.service \
+    org.gnome.SettingsDaemon.Smartcard.service org.gnome.SettingsDaemon.UsbProtection.service \
+    org.gnome.SettingsDaemon.Wwan.service \
+    snap.firmware-updater.firmware-notifier.timer \
+    ubuntu-insights-collect.timer ubuntu-insights-upload.timer; do
+    systemctl --user unmask "$u" 2>/dev/null || true
+done
+
+for app in \
+    geoclue-demo-agent localsearch-3 orca-autostart org.gnome.Evolution-alarm-notify \
+    org.gnome.SettingsDaemon.DiskUtilityNotify snap-userd-autostart spice-vdagent \
+    ubuntu-advantage-notification ubuntu-report-on-upgrade update-notifier; do
+    rm -f "$HOME/.config/autostart/${app}.desktop"
+done
 
 for ext in anim-speed@local sysmon-desktop@local osk-toggle@local osk-no-autocap@local; do
     gnome-extensions disable "$ext" 2>/dev/null || true
@@ -71,6 +95,11 @@ done
 
 # Restore GNOME defaults
 gsettings reset org.gnome.settings-daemon.plugins.power power-button-action 2>/dev/null || true
+gsettings reset org.gnome.settings-daemon.plugins.power ambient-enabled 2>/dev/null || true
+gsettings reset org.gnome.settings-daemon.plugins.power idle-dim 2>/dev/null || true
+gsettings reset org.gnome.desktop.session idle-delay 2>/dev/null || true
+gsettings reset org.gnome.settings-daemon.plugins.power sleep-inactive-battery-timeout 2>/dev/null || true
+gsettings reset org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout 2>/dev/null || true
 gsettings reset org.gnome.shell.extensions.tiling-assistant enable-tile-animations 2>/dev/null || true
 gsettings reset org.gnome.shell.extensions.tiling-assistant enable-untile-animations 2>/dev/null || true
 gsettings reset org.gnome.shell.extensions.dash-to-dock transparency-mode 2>/dev/null || true

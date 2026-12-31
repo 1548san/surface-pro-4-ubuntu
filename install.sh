@@ -10,6 +10,12 @@ OPT_NO_AUTO_UPDATES=0
 for arg in "$@"; do
     case "$arg" in
         --all) ALL_MODE=1 ;;
+        --full)
+            ALL_MODE=1
+            OPT_HIBERNATE=1
+            OPT_MITIGATIONS=1
+            OPT_NO_AUTO_UPDATES=1
+            ;;
         --setup-hibernate) OPT_HIBERNATE=1 ;;
         --enable-mitigations-off) OPT_MITIGATIONS=1 ;;
         --disable-auto-updates) OPT_NO_AUTO_UPDATES=1 ;;
@@ -18,7 +24,8 @@ for arg in "$@"; do
 Usage: ./install.sh [OPTIONS]
 
 Options:
-  --all                     Install all standard modules non-interactively
+  --all                     Install all standard modules (1-7) non-interactively
+  --full                    Exact 1:1 reference setup (--all + hibernate + mitigations=off + no-auto-updates)
   --setup-hibernate         Create 4.5G zero-filled /swap.img and enable 30m suspend-then-hibernate
   --enable-mitigations-off  Add mitigations=off to GRUB (optional Skylake perf boost)
   --disable-auto-updates    Disable APT auto-updates & hold Snap refreshes forever
@@ -133,6 +140,11 @@ if ask "4/8 Install Power button (short=lock, long=shutdown) & 3-tier auto AC/Ba
     sudo cp "$REPO_DIR/power/surface-power-button.service" /etc/systemd/system/
     sudo cp "$REPO_DIR/power/99-surface-power-button.conf" /etc/systemd/logind.conf.d/
     gsettings set org.gnome.settings-daemon.plugins.power power-button-action 'nothing' 2>/dev/null || true
+    gsettings set org.gnome.settings-daemon.plugins.power ambient-enabled false 2>/dev/null || true
+    gsettings set org.gnome.settings-daemon.plugins.power idle-dim false 2>/dev/null || true
+    gsettings set org.gnome.desktop.session idle-delay 300 2>/dev/null || true
+    gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-battery-timeout 900 2>/dev/null || true
+    gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout 3600 2>/dev/null || true
 
     sudo install -m 755 "$REPO_DIR/power/auto-power-profile.sh" /usr/local/sbin/auto-power-profile.sh
     sudo cp "$REPO_DIR/power/auto-power-profile.service" /etc/systemd/system/
@@ -176,6 +188,15 @@ if ask "5/8 Install System tuning (zRAM zstd, KSM, BBR, DoT DNS, i915 FBC/HuC, p
     cp "$REPO_DIR/system/user-ksm-service.conf" "$HOME/.config/systemd/user/service.d/99-ksm.conf"
     cp "$REPO_DIR/system/user-ksm-scope.conf" "$HOME/.config/systemd/user/scope.d/99-ksm.conf"
     cp "$REPO_DIR/system/90-wayland-touch.conf" "$HOME/.config/environment.d/"
+
+    # If Google Chrome is installed, enable Wayland touch + Intel VA-API zero-copy decode
+    if [ -f /usr/share/applications/google-chrome.desktop ]; then
+        mkdir -p "$HOME/.local/share/applications"
+        CHROME_FLAGS="--ozone-platform-hint=auto --enable-wayland-ime --wayland-text-input-version=3 --touch-events=enabled --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy --enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,VaapiIgnoreDriverChecks,TouchpadOverscrollHistoryNavigation --disable-features=BrowserInitiatedAutomaticPictureInPicture"
+        sed -E "s|^Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable ${CHROME_FLAGS}|" \
+            /usr/share/applications/google-chrome.desktop > "$HOME/.local/share/applications/google-chrome.desktop"
+        update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+    fi
 
     sudo tee /etc/default/grub.d/99-surface-perf.cfg >/dev/null <<'EOF'
 GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT preempt=full"
@@ -252,15 +273,41 @@ PY
 fi
 
 # 7. Disable unused bloat services
-if ask "7/8 Disable unused system services (cloud-init, spice-vdagent, bolt, apport, man-db, sysstat, etc.)?"; then
+if ask "7/8 Disable unused system & user background services (cloud-init, spice-vdagent, bolt, apport, tracker, etc.)?"; then
     echo "-> Disabling unused services..."
     sudo systemctl disable --now \
         cloud-init-local.service cloud-init-main.service cloud-init-network.service \
         cloud-config.service cloud-final.service sssd.service openvpn.service \
         ubuntu-advantage.service ua-reboot-cmds.service apport.service \
         sysstat.service gpu-manager.service fwupd-refresh.timer man-db.timer 2>/dev/null || true
-    sudo systemctl mask bolt.service 2>/dev/null || true
+    sudo systemctl mask bolt.service colord.service saned.service 2>/dev/null || true
     sudo systemctl --global disable spice-vdagent.service 2>/dev/null || true
+
+    # Mask unused user background daemons (frees RAM on 4 GB devices)
+    for u in \
+        evolution-addressbook-factory.service evolution-calendar-factory.service \
+        evolution-source-registry.service localsearch-3.service \
+        gvfs-afc-volume-monitor.service gvfs-goa-volume-monitor.service \
+        gvfs-gphoto2-volume-monitor.service \
+        org.gnome.SettingsDaemon.Color.service org.gnome.SettingsDaemon.Housekeeping.service \
+        org.gnome.SettingsDaemon.PrintNotifications.service org.gnome.SettingsDaemon.Sharing.service \
+        org.gnome.SettingsDaemon.Smartcard.service org.gnome.SettingsDaemon.UsbProtection.service \
+        org.gnome.SettingsDaemon.Wwan.service \
+        snap.firmware-updater.firmware-notifier.timer \
+        ubuntu-insights-collect.timer ubuntu-insights-upload.timer; do
+        systemctl --user mask "$u" 2>/dev/null || true
+    done
+
+    mkdir -p "$HOME/.config/autostart"
+    for app in \
+        geoclue-demo-agent localsearch-3 orca-autostart org.gnome.Evolution-alarm-notify \
+        org.gnome.SettingsDaemon.DiskUtilityNotify snap-userd-autostart spice-vdagent \
+        ubuntu-advantage-notification ubuntu-report-on-upgrade update-notifier; do
+        if [ -f "/etc/xdg/autostart/${app}.desktop" ]; then
+            printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$app" \
+                > "$HOME/.config/autostart/${app}.desktop"
+        fi
+    done
 fi
 
 # 8. Optional: Hibernate (suspend-then-hibernate)
@@ -315,6 +362,7 @@ APT::Periodic::AutocleanInterval "0";
 APT::Periodic::Unattended-Upgrade "0";
 EOF
     sudo snap refresh --hold=forever 2>/dev/null || true
+    sudo snap set system refresh.retain=2 2>/dev/null || true
 fi
 
 sudo udevadm control --reload-rules 2>/dev/null || true
