@@ -1,8 +1,6 @@
 # Surface Pro 4 の Windows Dolby 相当スピーカー音質を Linux（PipeWire）で再現するガイド
 
-<p align="center">
-  <a href="./SPEAKER-EQ-GUIDE.md">English</a> | <a href="./SPEAKER-EQ-GUIDE.zh-CN.md">简体中文</a> | <b>日本語</b>
-</p>
+[English](./SPEAKER-EQ-GUIDE.md) | [简体中文](./SPEAKER-EQ-GUIDE.zh-CN.md) | 日本語
 
 ## なぜ Linux では Surface Pro 4 のスピーカーがスカスカに聞こえるのか？
 

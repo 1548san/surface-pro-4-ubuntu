@@ -1,8 +1,6 @@
 # Reproducing Windows-Quality Speaker Audio on Surface Pro 4 (Linux PipeWire)
 
-<p align="center">
-  <b>English</b> | <a href="./SPEAKER-EQ-GUIDE.zh-CN.md">简体中文</a> | <a href="./SPEAKER-EQ-GUIDE.ja.md">日本語</a>
-</p>
+English | [简体中文](./SPEAKER-EQ-GUIDE.zh-CN.md) | [日本語](./SPEAKER-EQ-GUIDE.ja.md)
 
 ## Why Do Surface Pro 4 Speakers Sound Thin on Linux?
 

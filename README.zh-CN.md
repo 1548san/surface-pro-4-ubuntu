@@ -1,130 +1,121 @@
-<div align="center">
+# surface-pro-4-ubuntu-tuning
 
-# Surface Pro 4 Ubuntu 深度调优与硬件修复套件
+[English](./README.md) | 简体中文 | [日本語](./README.ja.md)
 
-**让 4 GB 内存的老款 Surface Pro 4 在 Ubuntu 上告别卡顿、断网和爆音，变身丝滑主力平板。**
+适用于 **Microsoft Surface Pro 4**（Ubuntu GNOME Wayland + `linux-surface`）的系统配置、硬件问题修复与性能调优脚本集。
 
-[![硬件](https://img.shields.io/badge/适用机型-Surface%20Pro%204%20(m3%20%2F%20i5%20%2F%20i7)-0078D4?style=flat-square)](https://github.com/linux-surface/linux-surface)
-[![系统](https://img.shields.io/badge/系统-Ubuntu%2024.04%20%2F%2026.04%20GNOME%20Wayland-E95420?style=flat-square)](https://ubuntu.com/)
-[![音效](https://img.shields.io/badge/音效-PipeWire%20原生%2020%20段%20EQ-2ea44f?style=flat-square)](./docs/SPEAKER-EQ-GUIDE.zh-CN.md)
-[![协议](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
+本仓库在 **Surface Pro 4（Core m3-6Y30、4 GB LPDDR3、128 GB NVMe、Ubuntu 26.04 LTS、GNOME 50 Wayland、`linux-surface` 7.3）** 上完成开发与实测。功耗与核显频率脚本会自动读取当前硬件上限，同时兼容 i5 / i7 型号。
 
-[English](./README.md) · **简体中文** · [日本語](./README.ja.md)
+## 背景与解决的问题
 
-</div>
+Surface Pro 4 直接安装原版 Ubuntu 后，通常会遇到以下硬件与系统问题：
 
----
+- **Marvell 88W8897（`mwifiex_pcie`）无线网卡**：在开启 Wi-Fi 省电或 PCIe ASPM L1.2 时，`s2idle` 休眠唤醒后固件频繁超时（`Timeout cmd id = 0x10` / `FW is in bad state`），断网约 60–70 秒甚至无法恢复。
+- **Realtek ALC298 声卡与麦克风**：3.5mm 麦克风引脚（`0x18`）在未插耳机时误报插入导致内置麦克风（`0x12`）不可用；进入 `s2idle` 休眠后 BIOS 初始化的引脚与 COEF 寄存器被清空，唤醒后录音异常或无声。
+- **内置扬声器音质**：缺少 Windows 驱动中针对 Surface Pro 4 腔体调校的分声道均衡曲线，直出声音偏小且单薄。
+- **待机耗电**：设备在 Linux 下仅支持 `s2idle`，合盖过夜耗电约 15%–30%。
+- **4 GB 内存压力**：默认磁盘 swap 与较多后台服务在多开浏览器和 Electron 应用时容易卡顿。
 
-## 一眼看懂：它是干什么的？能提升多少？
+本仓库全部通过 Linux 原生配置文件（`conf.d`、`udev`、`systemd`、`PipeWire`）实现，不依赖额外图形化常驻后台软件。
 
-> [!TIP]
-> **零臃肿软件、零额外后台驻留。** 全部基于 Linux 内核原生 `sysfs`、`systemd`、`udev` 与 `PipeWire` 实现，专为 4 GB 小内存 Surface Pro 4 打造。
+## 优化前后对比
 
-- **日常流畅度与跟手度 +45% ～ +70%** — `preempt=full` 全抢占、`hwp_dynamic_boost=1`、插电核显 `800 MHz` 常驻 + 关 `C8–C10`、`0.6x` 极速动画
-- **4 GB 内存多任务承载 +60% ～ +100%** — `zstd` zRAM（实测 **3.4:1** 压缩）+ 内核 KSM 同页合并 + MGLRU + Chrome 省内存
-- **Wi-Fi 与内置麦克风顽疾彻底根治** — 休眠唤醒 Wi-Fi **3 秒秒连**（原版卡死 60～70 秒）；解决 ALC298 假插孔抢占与休眠爆音无声
-- **零内存复刻 Windows 杜比级外放音效** — PipeWire 原生 **左右独立 20 段 EQ**（`-4.5 dB` 前级 + `65 Hz` 低频保护）
-- **合盖过夜待机省电 70% ～ 90%** — 30 分钟自动 `suspend-then-hibernate`（短时秒唤醒 → 超时自动硬盘休眠几乎 0 掉电）
+以下为 Surface Pro 4（Core m3-6Y30、4 GB 内存、Ubuntu 26.04 LTS）实测结果：
 
----
+| 项目 | 原版 Ubuntu 默认 | 应用本配置后 |
+| :--- | :--- | :--- |
+| `s2idle` 唤醒后 Wi-Fi | 固件超时卡死（约 60–70 秒断网） | 休眠前后安全重载 `mwifiex_pcie`（约 3–5 秒重连） |
+| Wi-Fi 省电 / ASPM L1.2 | `on` / `1` | `off` / `0`（同时设置 `scan-rand-mac = no`） |
+| 内置麦克风（`ALC298`） | `0x18` 误检抢占；唤醒后爆音或无声 | `alc298-surface.fw` 修复 + 唤醒还原 BIOS COEF |
+| 扬声器调音 | ALSA 原始平直输出 | PipeWire 原生独立左/右 20 段 EQ |
+| 内存压缩 | 仅硬盘 swap 或 `lz4`（约 2.25:1） | `zstd` zRAM（实测约 3.4:1）+ KSM `smart_scan` |
+| 内核抢占 / I/O 睿频 | `PREEMPT_LAZY`、`hwp_dynamic_boost = 0` | `preempt=full`、`hwp_dynamic_boost = 1` |
+| 网络协议栈 | TCP `cubic` + 路由器明文 DNS | TCP `BBR` + `fq` + `tcp_fastopen = 3` + DoT 加密 DNS |
+| 开机系统服务 | 49+ 个服务 | 37 个核心服务（0 失败单元），日志上限 30M |
+| 合盖过夜耗电 | 约 15%–30%（`s2idle`） | 约 0%–2%（30 分钟后 `suspend-then-hibernate`） |
 
-## 优化前后核心对比一览
+完整参数与实测数据对比见：[简体中文](./docs/BEFORE-AFTER-BENCHMARK.zh-CN.md) | [English](./docs/BEFORE-AFTER-BENCHMARK.md) | [日本語](./docs/BEFORE-AFTER-BENCHMARK.ja.md)
 
-| 维度 | 原版默认 Ubuntu | 使用本套件优化后 | 实际效果提升 |
-| :--- | :--- | :--- | :---: |
-| **休眠唤醒 Wi-Fi** | 固件崩溃超时（失灵 **60～70 秒**） | 休眠安全重载、关省电与 ASPM L1.2 | **~3 秒自动重连** |
-| **内置麦克风（ALC298）** | 假插孔误检 / 休眠后 `±32768` 爆音 | `alc298-surface.fw` + BIOS COEF 自动还原 | **重启/休眠 100% 稳定** |
-| **扬声器音质** | ALSA 原始平直输出、发闷小声 | PipeWire 原生 20 段独立 L/R EQ（0 额外软件） | **饱满清晰接近 Windows** |
-| **触控 / 滚动 / 动画** | `PREEMPT_LAZY`、核显 `300 MHz`、`1.0x` | `preempt=full`、插电 `800 MHz`、关 `C8–C10`、`0.6x` | **跟手度 +40%～+60%** |
-| **软件启动速度** | `hwp_dynamic_boost=0`、`vfs=100` | `hwp_dynamic_boost=1`、插电 `performance`、`vfs=50` | **提速 +25%～+40%** |
-| **4 GB 多任务承载** | 硬盘 swap / `lz4`、49+ 后台服务 | `zstd` zRAM（3.4:1）+ KSM + 精简至 37 项 | **承载 +60%～+100%** |
-| **1080p 在线视频** | 高 CPU 软解、机身易发热 | Intel `iHD` + `i915` FBC/HuC + 零拷贝 VA-API | **CPU 占用降 40%～60%** |
-| **合盖过夜待机** | `s2idle` 一晚掉电 15%～30% | 30 分钟自动转硬盘休眠 | **省电 70%～90%** |
+## 自动电源与硬件调度
 
-📊 **查看完整 16 项硬件参数与实测对比报表**：[简体中文报表](./docs/BEFORE-AFTER-BENCHMARK.zh-CN.md) · [English Report](./docs/BEFORE-AFTER-BENCHMARK.md) · [日本語レポート](./docs/BEFORE-AFTER-BENCHMARK.ja.md)
+`power/auto-power-profile.sh` 通过 `udev`（插拔电源事件）、`systemd` 定时器（每 60 秒）与 `systemd-sleep` 唤醒钩子自动切换以下三档配置：
 
----
-
-## 三档自动电源与硬件性能调度
-
-插拔充电器或电量变化时自动实时切换（`power/auto-power-profile.sh`）：
-
-| 参数项 | 插电（极致满血） | 不插电 ≥ 20%（平衡 · Race-to-Idle） | 不插电 < 20%（省电） |
+| 参数 | 插电 | 电池（>= 20%） | 电池（< 20%） |
 | :--- | :--- | :--- | :--- |
-| **系统电源模式** | `performance` | `balanced` | `power-saver` |
-| **CPU 调度 / EPP** | `performance` / `performance` | `powersave` / `balance_performance` | `powersave` / `power` |
-| **CPU 最低频率地板** | **60%** | 18% | 18% |
-| **深休眠 `C8/C9/C10`** | **关闭（低延迟）** | 开启（深度省电） | 开启（深度省电） |
-| **持续功耗墙 (`PL1`)** | **22 W（56s）** | **7 W（28s）** | **4.5 W（28s）** |
-| **瞬时爆发墙 (`PL2`)** | **25 W** | **15 W** | **8 W** |
-| **核显最低频率 / PM** | **800 MHz / `on`** | 300 MHz / `auto` | 300 MHz / `auto` |
-| **PCIe ASPM 总线** | **`performance`** | `default` | `default` |
+| `powerprofilesctl` | `performance` | `balanced` | `power-saver` |
+| CPU 调度 / EPP | `performance` / `performance` | `powersave` / `balance_performance` | `powersave` / `power` |
+| `intel_pstate/min_perf_pct` | `60` | `18` | `18` |
+| `C8 / C9 / C10` 深度休眠 | 禁用 | 启用 | 启用 |
+| RAPL `PL1`（时间窗） | `22 W`（`56 s`） | `7 W`（`28 s`） | `4.5 W`（`28 s`） |
+| RAPL `PL2` | `25 W` | `15 W` | `8 W` |
+| Intel 核显 `gt_min_freq_mhz` / PM | `800 MHz` / `on` | `300 MHz` / `auto` | `300 MHz` / `auto` |
+| PCIe ASPM 策略 | `performance` | `default` | `default` |
 
-> [!NOTE]
-> 芯片硬件 `PROCHOT` 过热保护与 `thermald` 全程开启兜底；无风扇 Core m3-6Y30 插电极致模式下轻载桌面实测温度仅 **37～39°C**。
+硬件 `PROCHOT` 过热保护与 `thermald` 始终保持启用。Core m3-6Y30 插电轻负载桌面下实测 `x86_pkg_temp` 约为 37–39°C。
 
----
+## 扬声器声学均衡（PipeWire 原生方案）
 
-## 零内存复现 Windows 杜比级扬声器音效
+为避免引入 EasyEffects 等额外后台进程，`audio/10-speaker-eq.conf` 直接使用 PipeWire 内置的 `libpipewire-module-filter-chain` 实现扬声器声学补偿：
 
-不用装近 400 MB 的 EasyEffects，直接利用 PipeWire 原生 `libpipewire-module-filter-chain`（`audio/10-speaker-eq.conf`），串联 **-4.5 dB 前级防削波 → 65 Hz 低频保护高通 → 左右独立 20 段参数 EQ**，零额外进程、零额外内存。
+- 前级 `-4.5 dB` 衰减（`0.5957`），防止多频段增益导致削波失真
+- `65 Hz`（`Q = 0.707`）高通滤波，保护微型扬声器振膜
+- 左右声道独立 20 段参数 EQ，输出至 `alsa_output.pci-0000_00_1f.3.analog-stereo`
 
-📖 **查看完整原理与从零复现步骤**：[扬声器音效复现指南（简体中文）](./docs/SPEAKER-EQ-GUIDE.zh-CN.md) · [English Guide](./docs/SPEAKER-EQ-GUIDE.md) · [日本語ガイド](./docs/SPEAKER-EQ-GUIDE.ja.md)
+详细信号链说明与手动部署步骤见：[简体中文](./docs/SPEAKER-EQ-GUIDE.zh-CN.md) | [English](./docs/SPEAKER-EQ-GUIDE.md) | [日本語](./docs/SPEAKER-EQ-GUIDE.ja.md)
 
----
+## 安装方法
 
-## 快速安装
+### 环境要求
 
-### 前置条件
-1. Ubuntu 桌面版（已在 **Ubuntu 26.04 LTS / GNOME 50 Wayland** 完整实测，兼容 Ubuntu 24.04+）。
-2. 已安装 [`linux-surface`](https://github.com/linux-surface/linux-surface) 内核、`iptsd`、`libwacom-surface`、`intel-media-va-driver-non-free`。
-3. 如需启用休眠接力，请先在 Surface UEFI 关闭 Secure Boot。
+- Ubuntu 24.04 LTS 或 Ubuntu 26.04 LTS（GNOME Wayland）
+- 已安装 [`linux-surface`](https://github.com/linux-surface/linux-surface) 内核、`iptsd`、`libwacom-surface`、`intel-media-va-driver-non-free`
+- 如需配置硬盘休眠，须先在 Surface UEFI 中关闭 Secure Boot
 
-### 一键部署
+### 安装
 
 ```bash
 git clone https://github.com/1548san/surface-pro-4-ubuntu-tuning.git
 cd surface-pro-4-ubuntu-tuning
 
-# 交互式按需勾选模块安装（推荐）
+# 交互式按模块选择安装
 ./install.sh
 
-# 或直接安装全部标准模块
+# 非交互安装全部标准模块
 ./install.sh --all
 ```
 
-可选进阶开关（默认关闭，需显式启用）：
-- `--setup-hibernate` — 重建 4.5 GB 连续写零 `/swap.img` 并开启 30 分钟 `suspend-then-hibernate`
-- `--enable-mitigations-off` — GRUB 开启 `mitigations=off`（6 代 Skylake 释放约 10%～15% CPU）
-- `--disable-auto-updates` — 停止 APT 自动更新并无限期暂停 Snap 自动刷新
+可选参数（默认不启用）：
 
-### 一键卸载回滚
+- `--setup-hibernate`：创建 4.5 GB 连续写零的 `/swap.img` 并配置 `resume` 与 30 分钟 `suspend-then-hibernate`（自动适配 `dracut` 或 `initramfs-tools`）。
+- `--enable-mitigations-off`：在 GRUB 中添加 `mitigations=off`（降低 6 代 Skylake 的漏洞缓解性能开销，同时降低侧信道隔离保护）。
+- `--disable-auto-updates`：关闭 APT 定时自动更新并执行 `snap refresh --hold=forever`。
+
+### 卸载与回滚
 
 ```bash
 ./uninstall.sh
 ```
 
----
+安装或卸载完成后需重启一次，以使内核启动参数、`modprobe` 配置、`dracut` 镜像与 GNOME 扩展生效。
 
 ## 目录结构
 
 ```text
 .
-├── install.sh / uninstall.sh   # 模块化一键安装与完整回滚脚本
-├── wifi/                       # Marvell 88W8897 省电关闭、ASPM L1.2 与休眠重载钩子
-├── audio/                      # Realtek ALC298 误检/COEF 还原 + PipeWire 20 段 L/R EQ
-├── touch/                      # iptsd 精调与原始触摸节点屏蔽
-├── power/                      # 电源键短按锁屏/长按关机、三档功耗核显调度、休眠接力
-├── system/                     # zstd zRAM、KSM、sysctl、BBR、DoT DNS、i915、Chrome 省内存
-├── screenshot/                 # Dock 一键原生系统截图按钮（uinput PrtSc）
-├── gnome-extensions/           # 全局动画提速(0.6x)、桌面 CPU/功耗/内存监控、软键盘增强
-└── docs/                       # 中/英/日三语优化对比报表与扬声器 EQ 复现指南
+├── install.sh                 # 模块化安装脚本
+├── uninstall.sh               # 回滚卸载脚本
+├── wifi/                      # Marvell 88W8897 NetworkManager、modprobe、udev 与休眠钩子
+├── audio/                     # ALC298 固件补丁、COEF 保存还原脚本与 PipeWire 20 段 EQ
+├── touch/                     # iptsd 调优与原始 IPTS 节点屏蔽规则
+├── power/                     # 电源键守护脚本、三档 RAPL/GPU/C-state 调度与休眠配置
+├── system/                    # zRAM、KSM、sysctl、BBR、DoT DNS、i915、NVMe 与 Chrome 策略
+├── screenshot/                # 基于 uinput 的 Dock 原生系统截图启动器
+├── gnome-extensions/          # anim-speed、sysmon-desktop（CPU/功耗/内存）、osk-toggle、osk-no-autocap
+└── docs/                      # 中/英/日三语对比报表与扬声器 EQ 指南
 ```
 
----
+## 开源协议
 
-## 免责声明与协议
+本项目基于 [MIT License](./LICENSE) 开源。
 
-- 已在 **Surface Pro 4（Core m3-6Y30 / 4 GB / Ubuntu 26.04 LTS / `linux-surface` 7.3）** 上完整实测，核显频率上限自动适配 **i5 / i7** 型号。
-- *Surface*、*Windows*、*Dolby* 为各自权利人商标；本仓库仅包含原创开源脚本、配置文件与纯数值声学 EQ 曲线。
-- 基于 [MIT License](./LICENSE) 开源。
+*Surface*、*Windows*、*Dolby* 均为各自权利人的注册商标。本仓库仅包含原创脚本、配置文件与声学 EQ 数值参数，不含任何专有驱动或二进制固件。

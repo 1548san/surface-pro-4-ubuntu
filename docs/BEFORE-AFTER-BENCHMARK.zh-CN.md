@@ -1,8 +1,6 @@
 # Surface Pro 4（Ubuntu 26.04）优化前后详细对比报表
 
-<p align="center">
-  <a href="./BEFORE-AFTER-BENCHMARK.md">English</a> | <b>简体中文</b> | <a href="./BEFORE-AFTER-BENCHMARK.ja.md">日本語</a>
-</p>
+[English](./BEFORE-AFTER-BENCHMARK.md) | 简体中文 | [日本語](./BEFORE-AFTER-BENCHMARK.ja.md)
 
 实测机型：**Microsoft Surface Pro 4**（`Intel Core m3-6Y30` 4.5W 无风扇、`4 GB` 板载 LPDDR3 / 可用 `3.8 GiB`、`128 GB` NVMe SSD、`Marvell 88W8897` 网卡、`Realtek ALC298` 声卡、`Ubuntu 26.04 LTS` GNOME 50 Wayland、`linux-surface` 7.3 内核）。
 

@@ -1,8 +1,6 @@
 # Surface Pro 4 (Ubuntu 26.04) — Before vs After Optimization Report
 
-<p align="center">
-  <b>English</b> | <a href="./BEFORE-AFTER-BENCHMARK.zh-CN.md">简体中文</a> | <a href="./BEFORE-AFTER-BENCHMARK.ja.md">日本語</a>
-</p>
+English | [简体中文](./BEFORE-AFTER-BENCHMARK.zh-CN.md) | [日本語](./BEFORE-AFTER-BENCHMARK.ja.md)
 
 Test device: **Microsoft Surface Pro 4** (`Intel Core m3-6Y30` 4.5W fanless, `4 GB` soldered LPDDR3 / `3.8 GiB` usable, `128 GB` NVMe SSD, `Marvell 88W8897` Wi-Fi, `Realtek ALC298` Audio, `Ubuntu 26.04 LTS` GNOME 50 Wayland, `linux-surface` 7.3).
 

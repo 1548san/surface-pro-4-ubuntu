@@ -1,8 +1,6 @@
 # 在 Linux（PipeWire）上复现 Surface Pro 4 Windows 杜比级扬声器音效指南
 
-<p align="center">
-  <a href="./SPEAKER-EQ-GUIDE.md">English</a> | <b>简体中文</b> | <a href="./SPEAKER-EQ-GUIDE.ja.md">日本語</a>
-</p>
+[English](./SPEAKER-EQ-GUIDE.md) | 简体中文 | [日本語](./SPEAKER-EQ-GUIDE.ja.md)
 
 ## 为什么 Surface Pro 4 在 Linux 下外放发闷、声音单薄？
 
