@@ -208,7 +208,7 @@ EOF
     sudo systemd-tmpfiles --create /etc/tmpfiles.d/99-ksm.conf 2>/dev/null || true
     sudo systemctl daemon-reload
     sudo systemctl start systemd-zram-setup@zram0.service 2>/dev/null || true
-    sudo systemctl restart systemd-resolved 2>/dev/null || true
+    sudo systemctl restart systemd-journald systemd-resolved 2>/dev/null || true
     systemctl --user daemon-reload 2>/dev/null || true
 fi
 
@@ -246,11 +246,17 @@ if ask "6/8 Install GNOME extensions (0.6x anim speed, CPU/Watt/RAM desktop widg
     gsettings set org.gnome.shell.extensions.dash-to-dock show-delay 0.12 2>/dev/null || true
     gsettings set org.gnome.shell.extensions.dash-to-dock hide-delay 0.10 2>/dev/null || true
 
+    gsettings set org.gnome.shell disable-user-extensions false 2>/dev/null || true
     python3 - <<'PY'
 import ast, subprocess
+def parse_gsettings_list(raw):
+    raw = raw.strip()
+    if raw.startswith('@as '):
+        raw = raw[4:].strip()
+    return ast.literal_eval(raw) if raw else []
 try:
-    cur = subprocess.check_output(['gsettings', 'get', 'org.gnome.shell', 'enabled-extensions'], text=True).strip()
-    exts = ast.literal_eval(cur)
+    cur = subprocess.check_output(['gsettings', 'get', 'org.gnome.shell', 'enabled-extensions'], text=True)
+    exts = parse_gsettings_list(cur)
     for e in ['anim-speed@local', 'sysmon-desktop@local', 'osk-toggle@local', 'osk-no-autocap@local']:
         if e not in exts:
             exts.append(e)
@@ -258,8 +264,8 @@ try:
 except Exception:
     pass
 try:
-    cur = subprocess.check_output(['gsettings', 'get', 'org.gnome.shell', 'favorite-apps'], text=True).strip()
-    apps = ast.literal_eval(cur)
+    cur = subprocess.check_output(['gsettings', 'get', 'org.gnome.shell', 'favorite-apps'], text=True)
+    apps = parse_gsettings_list(cur)
     if 'system-screenshot.desktop' not in apps:
         apps.append('system-screenshot.desktop')
         subprocess.run(['gsettings', 'set', 'org.gnome.shell', 'favorite-apps', str(apps)], check=False)

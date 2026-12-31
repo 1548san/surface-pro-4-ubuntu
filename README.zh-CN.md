@@ -75,7 +75,7 @@ sudo reboot
 
 ```bash
 zramctl                                           # 确认 zstd zRAM 已启用
-wpctl status | grep -A 5 "Sinks:"                 # 确认 Surface Pro 4 Speaker EQ 带 * 号为默认输出
+wpctl status | grep speaker_eq_sink               # 带 * 号表示扬声器 EQ 已设为默认输出
 iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get power_save
 ```
 

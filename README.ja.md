@@ -75,7 +75,7 @@ Surface Pro 4 上でローカル AI エージェント（Antigravity、Claude Co
 
 ```bash
 zramctl                                           # zstd zRAM の有効確認
-wpctl status | grep -A 5 "Sinks:"                 # Surface Pro 4 Speaker EQ が既定（*）か確認
+wpctl status | grep speaker_eq_sink               # * が付いていれば既定出力として有効
 iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get power_save
 ```
 

@@ -1,7 +1,10 @@
 [Desktop Entry]
-Name=截图
-Name[en]=Screenshot
-Comment=打开系统原生截图工具
+Name=Screenshot
+Name[zh_CN]=截图
+Name[ja]=スクリーンショット
+Comment=Open GNOME native screenshot tool
+Comment[zh_CN]=打开系统原生截图工具
+Comment[ja]=GNOME 標準のスクリーンショットツールを開く
 Exec=/usr/local/bin/system-screenshot
 Icon=applets-screenshooter
 Terminal=false

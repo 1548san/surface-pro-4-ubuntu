@@ -75,7 +75,7 @@ Use the ready-to-paste prompt in:
 
 ```bash
 zramctl                                           # zstd zRAM active
-wpctl status | grep -A 5 "Sinks:"                 # Surface Pro 4 Speaker EQ set as default (*)
+wpctl status | grep speaker_eq_sink               # * marks Surface Pro 4 Speaker EQ as default
 iw dev $(nmcli -t -f DEVICE,TYPE dev | awk -F: '$2=="wifi"{print $1;exit}') get power_save
 ```
 
