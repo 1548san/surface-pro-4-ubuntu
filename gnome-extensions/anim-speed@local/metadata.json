@@ -1,0 +1,7 @@
+{
+  "uuid": "anim-speed@local",
+  "name": "Animation Speed (Fast 0.6x)",
+  "description": "Speeds up GNOME Shell animations (slow_down_factor = 0.6) for crisp, fast responsiveness.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "version": 1
+}

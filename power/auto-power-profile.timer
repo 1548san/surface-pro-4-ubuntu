@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodic check for battery level power profile switching
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=60s
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

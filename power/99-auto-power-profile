@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$1" in
+    post)
+        /usr/local/sbin/auto-power-profile.sh || true
+        ;;
+esac

@@ -1,0 +1,1 @@
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{name}=="IPTS*Touchscreen", ENV{LIBINPUT_IGNORE_DEVICE}="1"

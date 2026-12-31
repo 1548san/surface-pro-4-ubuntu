@@ -1,0 +1,6 @@
+{
+  "uuid": "osk-no-autocap@local",
+  "name": "OSK Disable Auto-Capitalization",
+  "description": "Disables automatic Shift/capitalization in the GNOME on-screen keyboard while preserving manual Shift.",
+  "shell-version": ["50"]
+}

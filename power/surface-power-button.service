@@ -1,0 +1,12 @@
+[Unit]
+Description=Surface Power Button Handler (short press lock, long press shutdown menu)
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/surface-power-button.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=截图
+Name[en]=Screenshot
+Comment=打开系统原生截图工具
+Exec=/usr/local/bin/system-screenshot
+Icon=applets-screenshooter
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupNotify=false

@@ -1,0 +1,1 @@
+ACTION=="add|change|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x11ab", ATTR{device}=="0x2b38", ATTR{link/l1_2_aspm}="0", ATTR{link/l1_2_pcipm}="0"

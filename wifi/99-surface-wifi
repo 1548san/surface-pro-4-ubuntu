@@ -1,0 +1,16 @@
+#!/bin/sh
+case "$1" in
+    pre)
+        /sbin/modprobe -r mwifiex_pcie mwifiex 2>/dev/null || true
+        ;;
+    post)
+        /sbin/modprobe mwifiex_pcie 2>/dev/null || true
+        for dev in /sys/bus/pci/devices/*; do
+            if [ "$(cat "$dev/vendor" 2>/dev/null)" = "0x11ab" ] && [ "$(cat "$dev/device" 2>/dev/null)" = "0x2b38" ]; then
+                for f in "$dev/link/l1_2_aspm" "$dev/link/l1_2_pcipm"; do
+                    [ -w "$f" ] && echo 0 > "$f" 2>/dev/null || true
+                done
+            fi
+        done
+        ;;
+esac

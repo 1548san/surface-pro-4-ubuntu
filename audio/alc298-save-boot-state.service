@@ -1,0 +1,10 @@
+[Unit]
+Description=Save Realtek ALC298 BIOS HDA state at boot
+After=sound.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/alc298-suspend-fix.py save
+
+[Install]
+WantedBy=multi-user.target

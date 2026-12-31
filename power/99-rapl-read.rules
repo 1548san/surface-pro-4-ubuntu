@@ -1,0 +1,1 @@
+SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", ACTION=="add|change", RUN+="/bin/chgrp adm /sys/class/powercap/intel-rapl:0/energy_uj", RUN+="/bin/chmod 0440 /sys/class/powercap/intel-rapl:0/energy_uj"

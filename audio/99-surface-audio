@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$1" in
+    post)
+        /usr/local/sbin/alc298-suspend-fix.py restore 2>&1 | logger -t alc298-suspend-fix
+        ;;
+esac
