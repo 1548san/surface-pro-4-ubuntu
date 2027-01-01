@@ -130,6 +130,7 @@ Surface Pro 4 以外の機種では対話モード（`./install.sh`）で下表�
 - クリップ防止用 `-4.5 dB` プリアンプ（`0.5957`）
 - 小型スピーカー保護用 `65 Hz`（`Q = 0.707`）ハイパスフィルタ
 - `alsa_output.pci-0000_00_1f.3.analog-stereo` 向け左右独立 20 バンド EQ
+- 3.5mm ヘッドホン自動バイパス（`audio/11-headphone-raw.conf` + `speaker-eq-autoswitch.service`）：ヘッドホン接続時は EQ なしのビット等倍パススルーへ自動切替、取り外し時はスピーカー EQ へ自動復帰し、個別音量記憶と統一された GNOME 音量 OSD を維持
 
 構成詳細と手動設定手順：[日本語](./docs/SPEAKER-EQ-GUIDE.ja.md) | [English](./docs/SPEAKER-EQ-GUIDE.md) | [简体中文](./docs/SPEAKER-EQ-GUIDE.zh-CN.md)
 

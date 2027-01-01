@@ -93,5 +93,8 @@ In `wpctl status`, verify:
   wpctl set-default <SPEAKER_EQ_SINK_ID>
   ```
 
-### Tip for Headphones
-When plugging in 3.5mm headphones, you can temporarily select the raw hardware output (`Built-in Audio Analog Stereo`) in GNOME Sound Settings so the speaker-specific EQ isn't applied to your headphones.
+### Automatic 3.5mm Headphone Bypass & Unified Volume OSD
+The installer also deploys `audio/11-headphone-raw.conf` (`headphone_raw_sink`, a bit-exact PipeWire `copy` passthrough) together with the event-driven `speaker-eq-autoswitch.service` user unit (0% idle CPU):
+- **3.5mm headphones plugged in**: automatically switches to `headphone_raw_sink` (un-EQ'd raw audio, independent headphone volume, and the same clean GNOME volume OSD style as speakers).
+- **3.5mm headphones unplugged**: automatically restores `speaker_eq_sink` with 100% hardware headroom.
+- **Bluetooth / USB / HDMI audio**: left untouched.

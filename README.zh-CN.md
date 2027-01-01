@@ -130,6 +130,7 @@ sudo reboot
 - 前级 `-4.5 dB` 衰减（`0.5957`），防止多频段增益削波失真
 - `65 Hz`（`Q = 0.707`）高通滤波，保护微型扬声器振膜
 - 左右声道独立 20 段参数 EQ，输出至 `alsa_output.pci-0000_00_1f.3.analog-stereo`
+- 3.5mm 耳机自动旁路（`audio/11-headphone-raw.conf` + `speaker-eq-autoswitch.service`）：插入耳机自动切至逐位直通原声（不叠加喇叭 EQ），拔出自动恢复外放 EQ，且独立记忆音量并统一 GNOME 音量弹窗样式
 
 详细架构与手动配置说明：[简体中文](./docs/SPEAKER-EQ-GUIDE.zh-CN.md) | [English](./docs/SPEAKER-EQ-GUIDE.md) | [日本語](./docs/SPEAKER-EQ-GUIDE.ja.md)
 

@@ -92,5 +92,8 @@ wpctl status
   wpctl set-default <speaker_eq_sink_ID>
   ```
 
-### 使用耳机时的小提示
-插 3.5mm 有线耳机时，可以在 GNOME 系统设置 → 声音 → 输出设备里临时切回原生 `内置音频 模拟立体声`，避免把针对外放扬声器的 EQ 叠加到耳机上；拔掉耳机再切回 `Surface Pro 4 Speaker EQ` 即可。
+### 3.5mm 耳机自动旁路与统一音量条样式
+安装脚本会同时部署 `audio/11-headphone-raw.conf`（基于 PipeWire 内置 `copy` 节点的逐位直通输出 `headphone_raw_sink`）以及事件驱动用户服务 `speaker-eq-autoswitch.service`（空闲 0% CPU）：
+- **插入 3.5mm 耳机**：自动切换至 `headphone_raw_sink` 输出无 EQ 原声，独立记忆耳机音量，并与扬声器保持完全一致的 GNOME 音量弹窗样式；
+- **拔出 3.5mm 耳机**：自动恢复 `speaker_eq_sink` 外放调音并确保底层推力 100%；
+- **蓝牙 / USB / HDMI 音频**：自动跳过不干预。

@@ -93,31 +93,48 @@ if ask "2/8 Install Audio fixes (ALC298 phantom jack/suspend COEF fix + PipeWire
     sudo systemctl daemon-reload
     sudo systemctl enable alc298-save-boot-state.service
 
-    mkdir -p "$HOME/.config/pipewire/pipewire.conf.d"
+    mkdir -p "$HOME/.config/pipewire/pipewire.conf.d" "$HOME/.local/bin" "$HOME/.config/systemd/user"
     cp "$REPO_DIR/audio/10-speaker-eq.conf" "$HOME/.config/pipewire/pipewire.conf.d/"
+    cp "$REPO_DIR/audio/11-headphone-raw.conf" "$HOME/.config/pipewire/pipewire.conf.d/"
+    install -m 755 "$REPO_DIR/audio/speaker-eq-autoswitch.py" "$HOME/.local/bin/speaker-eq-autoswitch.py"
+    cp "$REPO_DIR/audio/speaker-eq-autoswitch.service" "$HOME/.config/systemd/user/"
     gsettings set org.gnome.desktop.sound allow-volume-above-100-percent false 2>/dev/null || true
+    systemctl --user daemon-reload 2>/dev/null || true
     systemctl --user restart pipewire pipewire-pulse wireplumber 2>/dev/null || true
     sleep 2
     python3 - <<'PY'
 import json, subprocess
 try:
     nodes = json.loads(subprocess.check_output(['pw-dump'], text=True))
-    hw_id = eq_id = None
+    hw_id = eq_id = hp_id = None
+    route = ""
     for obj in nodes:
-        props = obj.get('info', {}).get('props', {})
+        info = obj.get('info') or {}
+        props = info.get('props') or {}
         name = props.get('node.name')
         if name == 'alsa_output.pci-0000_00_1f.3.analog-stereo':
             hw_id = obj.get('id')
         elif name == 'speaker_eq_sink':
             eq_id = obj.get('id')
+        elif name == 'headphone_raw_sink':
+            hp_id = obj.get('id')
+        elif props.get('device.name') == 'alsa_card.pci-0000_00_1f.3':
+            for r in (info.get('params') or {}).get('Route') or []:
+                if r.get('direction') == 'Output':
+                    route = (r.get('name') or '').lower()
+                    break
+    if hp_id is not None:
+        subprocess.run(['wpctl', 'set-volume', str(hp_id), '0.40'], check=False)
+    target_id = hp_id if ('headphone' in route and hp_id is not None) else eq_id
+    if target_id is not None:
+        subprocess.run(['wpctl', 'set-default', str(target_id)], check=False)
     if hw_id is not None:
         subprocess.run(['wpctl', 'set-mute', str(hw_id), '0'], check=False)
         subprocess.run(['wpctl', 'set-volume', str(hw_id), '1.0'], check=False)
-    if eq_id is not None:
-        subprocess.run(['wpctl', 'set-default', str(eq_id)], check=False)
 except Exception:
     pass
 PY
+    systemctl --user enable --now speaker-eq-autoswitch.service 2>/dev/null || true
 fi
 
 # 3. Touchscreen (iptsd tuning)

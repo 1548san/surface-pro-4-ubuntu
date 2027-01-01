@@ -130,6 +130,7 @@ Hardware `PROCHOT` and `thermald` remain active at all times. Under light deskto
 - `-4.5 dB` preamp (`0.5957`) to prevent digital clipping
 - `65 Hz` (`Q = 0.707`) high-pass filter to protect the micro speakers
 - Independent 20-band Left and Right peaking filters targeting `alsa_output.pci-0000_00_1f.3.analog-stereo`
+- Automatic 3.5mm headphone bypass (`audio/11-headphone-raw.conf` + `speaker-eq-autoswitch.service`): switches to bit-exact un-EQ'd passthrough when headphones are plugged in and back to Speaker EQ when unplugged, keeping independent volumes and a unified GNOME volume OSD
 
 Architecture and manual setup: [English](./docs/SPEAKER-EQ-GUIDE.md) | [简体中文](./docs/SPEAKER-EQ-GUIDE.zh-CN.md) | [日本語](./docs/SPEAKER-EQ-GUIDE.ja.md)
 

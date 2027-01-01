@@ -59,9 +59,13 @@ sudo rm -f \
     /etc/sudoers.d/surface-screenshot \
     /var/lib/alc298-boot-state.json
 
-# Remove user configs & extensions
+# Stop user audio autoswitch service & remove user configs & extensions
+systemctl --user disable --now speaker-eq-autoswitch.service 2>/dev/null || true
 rm -f \
     "$HOME/.config/pipewire/pipewire.conf.d/10-speaker-eq.conf" \
+    "$HOME/.config/pipewire/pipewire.conf.d/11-headphone-raw.conf" \
+    "$HOME/.local/bin/speaker-eq-autoswitch.py" \
+    "$HOME/.config/systemd/user/speaker-eq-autoswitch.service" \
     "$HOME/.config/systemd/user/service.d/99-ksm.conf" \
     "$HOME/.config/systemd/user/scope.d/99-ksm.conf" \
     "$HOME/.config/environment.d/90-wayland-touch.conf" \

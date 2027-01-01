@@ -1,0 +1,13 @@
+[Unit]
+Description=Auto-switch Surface Pro 4 PipeWire Speaker EQ on headphone plug/unplug
+After=pipewire.service wireplumber.service
+PartOf=pipewire.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/speaker-eq-autoswitch.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=wireplumber.service
