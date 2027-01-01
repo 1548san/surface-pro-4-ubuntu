@@ -73,9 +73,6 @@ wpctl status
   wpctl set-default <speaker_eq_sink_ID>
   ```
 
-### ヘッドホン利用時のヒント
-有線ヘッドホンを接続する際は、GNOME の「設定 → サウンド → 出力」から一時的に物理出力（`Built-in Audio Analog Stereo`）へ切り替えると、スピーカー専用 EQ を通さずフラットに聴けます。
-
 ### 3.5mm ヘッドホン自動バイパスと音量 OSD 統一
 インストーラーは `audio/11-headphone-raw.conf`（PipeWire 標準 `copy` ノードによる無加工パススルー `headphone_raw_sink`）とイベント駆動のユーザーサービス `speaker-eq-autoswitch.service`（待機時 CPU 0%）も自動配置します：
 - **3.5mm ヘッドホン接続時**：自動で `headphone_raw_sink` へ切り替わり、EQ なしの原音出力・独立した音量記憶・スピーカーと統一された GNOME 音量 OSD 表示を維持します。
